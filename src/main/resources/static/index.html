@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>日程智能管家</title>
+    <style>
+        :root {
+            --paper:   #eef1f4;
+            --surface: #ffffff;
+            --ink:     #1b2430;
+            --muted:   #6b7787;
+            --line:    #d7dde4;
+            --accent:  #2f6f5e;
+            --urgent:  #b4502c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 14px 24px;
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+        }
+        header h1 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: .5px; }
+        header span { color: var(--muted); font-size: 13px; }
+
+        main {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 20px;
+            max-width: 1180px;
+            margin: 20px auto;
+            padding: 0 20px;
+            align-items: start;
+        }
+        @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* ---- 聊天区 ---- */
+        #messages { height: 62vh; min-height: 380px; overflow-y: auto; padding: 18px; }
+        .msg { margin-bottom: 16px; display: flex; }
+        .msg .bubble {
+            max-width: 78%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .msg.user { justify-content: flex-end; }
+        .msg.user .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 2px; }
+        .msg.bot .bubble {
+            background: var(--paper);
+            border-bottom-left-radius: 2px;
+            max-width: 94%;
+            min-width: 0;
+            overflow-x: auto;
+            padding: 15px 18px;
+            white-space: normal;
+        }
+
+        /* AI 回复视觉层：安全渲染标题、公式、时间和提醒 */
+        .reply-heading {
+            font-size: 16px;
+            font-weight: 700;
+            color: #286b57;
+            line-height: 1.55;
+            border-left: 3px solid #3c8a70;
+            padding: 2px 0 2px 10px;
+            margin: 15px 0 9px;
+        }
+        .reply-heading:first-child { margin-top: 0; }
+        .reply-heading.level-1 { font-size: 18px; }
+        .reply-heading.level-3 { font-size: 15px; }
+        .reply-line { margin: 3px 0; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .reply-gap { height: 10px; }
+        .reply-list-item {
+            position: relative;
+            padding-left: 18px;
+            margin: 4px 0;
+            line-height: 1.85;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .reply-list-item::before {
+            content: "•";
+            position: absolute;
+            top: 0; left: 2px;
+            color: #3c8a70;
+        }
+        .reply-list-item.numbered::before { content: none; }
+        .reply-list-item.numbered { padding-left: 0; }
+        .reply-list-marker { color: #286b57; font-weight: 650; }
+        .reply-time { color: #2676a3; font-weight: 650; font-variant-numeric: tabular-nums; }
+        .reply-equation {
+            color: #6e4b9b;
+            background: rgba(113, 84, 160, .075);
+            border-left: 3px solid rgba(113, 84, 160, .45);
+            padding: 9px 12px;
+            margin: 9px 0;
+            border-radius: 0 7px 7px 0;
+            line-height: 1.85;
+            overflow-x: auto;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+        .reply-math-inline { color: #6e4b9b; font-weight: 570; }
+        .reply-alert {
+            color: #a84829;
+            background: #fff4ec;
+            border-left: 3px solid #c87048;
+            padding: 8px 11px;
+            margin: 9px 0;
+            border-radius: 0 7px 7px 0;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        .reply-code {
+            padding: 11px 13px;
+            margin: 10px 0;
+            border-radius: 7px;
+            overflow-x: auto;
+            background: #e3e9ee;
+            color: #2d4052;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre;
+        }
+        .reply-inline-code {
+            border-radius: 4px;
+            padding: 1px 5px;
+            background: #e1e8ec;
+            color: #355769;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: .9em;
+        }
+        .reply-strong { font-weight: 700; color: #285c4f; }
+        .reply-table-wrap { overflow-x: auto; margin: 10px 0; }
+        .reply-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .reply-table th, .reply-table td { border: 1px solid #cdd8df; padding: 7px 9px; text-align: left; }
+        .reply-table th { background: #dfe8e9; color: #285c4f; }
+
+        @media (max-width: 600px) {
+            .msg.bot .bubble { max-width: 100%; padding: 12px 13px; }
+            .reply-heading.level-1 { font-size: 16px; }
+            .reply-line, .reply-list-item { line-height: 1.75; }
+        }
+
+        .composer { display: flex; gap: 10px; border-top: 1px solid var(--line); padding: 12px; }
+        .composer input {
+            flex: 1; padding: 10px 12px; font-size: 15px;
+            border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink);
+        }
+        .composer input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        button {
+            padding: 10px 18px; font-size: 15px; cursor: pointer;
+            background: var(--accent); color: #fff; border: none; border-radius: 8px;
+        }
+        button:disabled { opacity: .5; cursor: default; }
+
+        .hints { padding: 0 18px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .hints button {
+            background: transparent; color: var(--accent); border: 1px solid var(--line);
+            padding: 5px 11px; font-size: 13px; border-radius: 999px;
+        }
+
+        /* ---- 侧栏 ---- */
+        .tabs { display: flex; border-bottom: 1px solid var(--line); }
+        .tabs button {
+            flex: 1; background: transparent; color: var(--muted); border: none;
+            border-bottom: 2px solid transparent; border-radius: 0; padding: 11px; font-size: 14px;
+        }
+        .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+        .list { max-height: 62vh; overflow-y: auto; padding: 6px 0; }
+        .item { padding: 10px 16px; border-bottom: 1px solid var(--paper); }
+        .item:last-child { border-bottom: none; }
+        .item .title { font-weight: 600; }
+        .item .meta { font-size: 13px; color: var(--muted); }
+        .item-actions { display:flex; gap:7px; margin-top:8px; }
+        .item-actions button { padding:4px 9px; font-size:12px; border-radius:6px; }
+        .item-actions .secondary { background:#e8edf0; color:#334; }
+        .item-actions .danger { background:#fff0ed; color:#a33b2b; }
+        .item.done .title { text-decoration: line-through; color: var(--muted); }
+        .p1 { color: var(--urgent); }
+        .empty { padding: 26px 16px; color: var(--muted); text-align: center; }
+    </style>
+
+
+    <!-- MathJax 用于高质量排版；即使 CDN 不可用也有纯文本公式降级显示 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+    <h1>日程智能管家</h1>
+    <span>说一句话，帮你查课表、记待办、排计划</span>
+    <button id="api-token" type="button" class="secondary" style="margin-left:auto;padding:7px 11px;font-size:13px;background:#e8edf0;color:#334">设置访问密钥</button>
+    <button id="notify-enable" type="button" style="padding:7px 11px;font-size:13px">开启到期提醒</button>
+</header>
+
+<main>
+    <section class="panel">
+        <div id="messages"></div>
+        <div class="hints">
+            <button onclick="quick('周三有什么课？')">周三有什么课？</button>
+            <button onclick="quick('帮我记一下周五要交数据库作业')">记一条待办</button>
+            <button onclick="quick('我还有哪些待办没做完？')">还有什么没做完</button>
+            <button onclick="quick('帮我排一下本周的复习计划')">排本周计划</button>
+        </div>
+        <div class="composer">
+            <input id="input" placeholder="输入你想问的事情，回车发送" autocomplete="off">
+            <button id="send">发送</button>
+        </div>
+    </section>
+
+    <aside class="panel">
+        <div class="tabs">
+            <button id="tab-course" class="active" onclick="switchTab('course')">课表</button>
+            <button id="tab-todo" onclick="switchTab('todo')">待办</button>
+        </div>
+        <div id="list" class="list"></div>
+    </aside>
+</main>
+
+<script>
+    const WEEK = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    const sessionId = (() => {
+        try {
+            let id = localStorage.getItem('ai-date-session-id');
+            if (!id) {
+                id = 'web-' + (window.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2)));
+                localStorage.setItem('ai-date-session-id', id);
+            }
+            return id;
+        } catch (_) {
+            return 'web-session';
+        }
+    })();
+    let currentTab = 'course';
+
+    function apiFetch(url, options = {}) {
+        const headers = new Headers(options.headers || {});
+        const token = sessionStorage.getItem('ai-date-api-token');
+        if (token) headers.set('X-API-Token', token);
+        return fetch(url, { ...options, headers });
+    }
+
+    const $messages = document.getElementById('messages');
+    const $input = document.getElementById('input');
+    const $send = document.getElementById('send');
+
+    function addMessage(role, text) {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg ' + role;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        $messages.appendChild(wrap);
+        $messages.scrollTop = $messages.scrollHeight;
+        return bubble;
+    }
+
+
+    // 生成受控 DOM 节点，不使用模型输出作为 innerHTML，避免 XSS。
+    function makeReplyNode(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    // 将常用 LaTeX 表达式转换成可阅读的 Unicode 文本，用于 MathJax 加载失败时。
+    function readableMath(raw) {
+        let s = String(raw || '').trim();
+        if ((s.startsWith('\\(') && s.endsWith('\\)')) ||
+            (s.startsWith('\\[') && s.endsWith('\\]'))) {
+            s = s.slice(2, -2).trim();
+        }
+        if (s.startsWith('$$') && s.endsWith('$$')) {
+            s = s.slice(2, -2).trim();
+        }
+
+        function parseBraced(src, from) {
+            if (src[from] !== '{') return null;
+            let depth = 0;
+            for (let k = from; k < src.length; k++) {
+                if (src[k] === '{') depth++;
+                if (src[k] === '}') {
+                    depth--;
+                    if (depth === 0) return { body: src.slice(from + 1, k), next: k + 1 };
+                }
+            }
+            return null;
+        }
+
+        // 2×2 及常见多行矩阵，在缺少公式引擎时用 [行; 行] 表示。
+        s = s.replace(/\\begin\{([pbBvV]?matrix)\}([\s\S]*?)\\end\{\1\}/g,
+            (_, __, body) => '[' + body.trim().split(/\\\\/).map(
+                row => row.split('&').map(cell => readableMath(cell.trim())).join(', ')
+            ).join('; ') + ']');
+
+        // 分数可能包含嵌套括号，逐层读取，避免直接显示 \frac 源码。
+        let cursor = 0, combined = '';
+        const fraction = /\\(?:dfrac|tfrac|frac)\{/g;
+        let match;
+        while ((match = fraction.exec(s)) !== null) {
+            const numerator = parseBraced(s, match.index + match[0].length - 1);
+            const denominator = numerator && parseBraced(s, numerator.next);
+            if (!denominator) continue;
+            combined += s.slice(cursor, match.index) +
+                '(' + readableMath(numerator.body) + ')/(' + readableMath(denominator.body) + ')';
+            cursor = denominator.next;
+            fraction.lastIndex = cursor;
+        }
+        if (cursor > 0) s = combined + s.slice(cursor);
+
+        s = s.replace(/\\(?:sum|prod)_\{([^{}]+)\}\^\{([^{}]+)\}/g,
+            (_, lower, upper) => '∑(' + readableMath(lower) + '→' + readableMath(upper) + ')');
+
+        const superscript = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷',
+            '8':'⁸','9':'⁹','n':'ⁿ','i':'ⁱ','T':'ᵀ','t':'ᵗ','+':'⁺','-':'⁻','=':'⁼',
+            '(':'⁽',')':'⁾' };
+        const subscript = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇',
+            '8':'₈','9':'₉','i':'ᵢ','j':'ⱼ','k':'ₖ','n':'ₙ','m':'ₘ','p':'ₚ',
+            '+':'₊','-':'₋','=':'₌','(':'₍',')':'₎' };
+        function mapScript(kind, content) {
+            const map = kind === '^' ? superscript : subscript;
+            const chars = Array.from(content);
+            return chars.every(ch => Object.hasOwn(map, ch))
+                ? chars.map(ch => map[ch]).join('')
+                : (kind === '^' ? '^(' : '_(') + content + ')';
+        }
+        s = s.replace(/([_^])\{([^{}]*)\}/g, (_, kind, part) => mapScript(kind, part));
+        s = s.replace(/([_^])([a-zA-Z0-9+-])/g, (_, kind, part) => mapScript(kind, part));
+
+        const commands = {
+            times:'×', cdot:'·', div:'÷', pm:'±', sum:'∑', prod:'∏',
+            int:'∫', sqrt:'√', infty:'∞', neq:'≠', ne:'≠',
+            ge:'≥', geq:'≥', le:'≤', leq:'≤', approx:'≈',
+            iff:'⇔', to:'→', rightarrow:'→', Rightarrow:'⇒',
+            leftrightarrow:'↔', Leftrightarrow:'⇔',
+            ldots:'…', cdots:'…', dots:'…', quad:' ', qquad:'  ',
+            alpha:'α', beta:'β', gamma:'γ', delta:'δ', Delta:'Δ',
+            theta:'θ', lambda:'λ', mu:'μ', pi:'π', sigma:'σ',
+            in:'∈', forall:'∀', exists:'∃', det:'det',
+            left:'', right:'', mathrm:'', text:'', operatorname:''
+        };
+        s = s.replace(/\\([a-zA-Z]+)/g, (_, name) =>
+            Object.hasOwn(commands, name) ? commands[name] : name);
+        return s.replace(/[{}]/g, '').replace(/\s{3,}/g, '  ').trim();
+    }
+
+    function appendReplyText(parent, text) {
+        // 时间在日程回复中标蓝，普通文本始终走 textContent。
+        const timePattern = /\b\d{1,2}:\d{2}(?:\s*[-—–~～至]\s*\d{1,2}:\d{2})?\b/g;
+        let last = 0, matched;
+        while ((matched = timePattern.exec(text)) !== null) {
+            if (matched.index > last)
+                parent.appendChild(document.createTextNode(text.slice(last, matched.index)));
+            parent.appendChild(makeReplyNode('span', 'reply-time', matched[0]));
+            last = matched.index + matched[0].length;
+        }
+        if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    }
+
+    function appendReplyInline(parent, text, mathNodes) {
+        // 支持 Markdown 加粗、行内代码以及 \( ... \)，均不显示原始控制标记。
+        const token = /(\\\([\s\S]*?\\\)|\*\*[^*\n]+?\*\*|__[^_\n]+?__|`[^`\n]+`)/g;
+        let last = 0, match;
+        while ((match = token.exec(text)) !== null) {
+            if (match.index > last) appendReplyText(parent, text.slice(last, match.index));
+            const value = match[0];
+            if (value.startsWith('\\(')) {
+                const node = makeReplyNode('span', 'reply-math-inline', value);
+                node.dataset.texSource = value;
+                mathNodes.push(node);
+                parent.appendChild(node);
+            } else if (value.startsWith('**') || value.startsWith('__')) {
+                const node = makeReplyNode('strong', 'reply-strong');
+                appendReplyText(node, value.slice(2, -2));
+                parent.appendChild(node);
+            } else {
+                parent.appendChild(makeReplyNode('code', 'reply-inline-code', value.slice(1, -1)));
+            }
+            last = match.index + value.length;
+        }
+        if (last < text.length) appendReplyText(parent, text.slice(last));
+    }
+
+    function looksLikeEquation(line) {
+        const s = line.trim();
+        if (s.length < 3 || s.length > 180) return false;
+        const chinese = (s.match(/[\u3400-\u9fff]/g) || []).length;
+        const hasMath = /[=＝≠≤≥≈∑√∫]|\\(?:frac|sum|begin|sqrt|times)/.test(s);
+        // 中文较多时不应把整段解释误识别成数学公式。
+        return hasMath && chinese <= Math.max(3, s.length * 0.15);
+    }
+
+    function isMarkdownTableDivider(line) {
+        const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
+        return cells.length >= 2 && cells.every(cell => /^:?-{3,}:?$/.test(cell.trim()));
+    }
+
+    function splitMarkdownCells(line) {
+        return line.trim().replace(/^\|/, '').replace(/\|$/, '')
+            .split('|').map(cell => cell.trim());
+    }
+
+    async function renderRichReply(container, reply) {
+        container.replaceChildren();
+        const lines = String(reply ?? '').replace(/\r\n?/g, '\n').split('\n');
+        const mathNodes = [];
+        let lastWasGap = false;
+
+        function addGap() {
+            if (container.childNodes.length && !lastWasGap) {
+                container.appendChild(makeReplyNode('div', 'reply-gap'));
+                lastWasGap = true;
+            }
+        }
+        function appendBlock(block) {
+            container.appendChild(block);
+            lastWasGap = false;
+        }
+        function addMathBlock(value) {
+            const node = makeReplyNode('div', 'reply-equation', value);
+            node.dataset.texSource = value;
+            mathNodes.push(node);
+            appendBlock(node);
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+            const originalLine = lines[i];
+            const trimmed = originalLine.trim();
+
+            if (!trimmed) {
+                addGap();
+                continue;
+            }
+
+            // 代码围栏去掉 ``` 并渲染成可读的代码块。
+            if (/^```/.test(trimmed)) {
+                const codeLines = [];
+                while (++i < lines.length && !/^```/.test(lines[i].trim())) {
+                    codeLines.push(lines[i]);
+                }
+                appendBlock(makeReplyNode('pre', 'reply-code', codeLines.join('\n')));
+                continue;
+            }
+
+            // 单独成行或跨多行的 LaTeX 公式，不再把 \[ 和 \] 原样显示。
+            if (/^(\\\[|\$\$)/.test(trimmed)) {
+                const closing = trimmed.startsWith('\\[') ? '\\]' : '$$';
+                let formula = trimmed;
+                while (!formula.endsWith(closing) && i + 1 < lines.length) {
+                    formula += '\n' + lines[++i];
+                }
+                addMathBlock(formula);
+                continue;
+            }
+
+            // Markdown 表格转成真正的表格（不再显示 |---|）。
+            if (trimmed.includes('|') && i + 1 < lines.length &&
+                isMarkdownTableDivider(lines[i + 1])) {
+                const tableWrap = makeReplyNode('div', 'reply-table-wrap');
+                const table = makeReplyNode('table', 'reply-table');
+                const header = makeReplyNode('thead');
+                const headerRow = makeReplyNode('tr');
+                splitMarkdownCells(originalLine).forEach(cell => {
+                    const th = makeReplyNode('th');
+                    appendReplyInline(th, cell, mathNodes);
+                    headerRow.appendChild(th);
+                });
+                header.appendChild(headerRow);
+                table.appendChild(header);
+                const tbody = makeReplyNode('tbody');
+                i++; // 跳过 |---| 表头分隔线
+                while (i + 1 < lines.length && lines[i + 1].trim().includes('|')) {
+                    const row = makeReplyNode('tr');
+                    splitMarkdownCells(lines[++i]).forEach(cell => {
+                        const td = makeReplyNode('td');
+                        appendReplyInline(td, cell, mathNodes);
+                        row.appendChild(td);
+                    });
+                    tbody.appendChild(row);
+                }
+                table.appendChild(tbody);
+                tableWrap.appendChild(table);
+                appendBlock(tableWrap);
+                continue;
+            }
+
+            // 兼容 "# 标题"、"## 标题"、"一、标题" 等写法。
+            const markdownTitle = /^#{1,6}\s+/.exec(trimmed);
+            const cleaned = markdownTitle
+                ? trimmed.replace(/^#{1,6}\s+/, '')
+                : originalLine.replace(/^\s*#{1,6}(?=\s|$)\s*/, '');
+            const text = cleaned.trim();
+            const chineseTitle = /^(?:[一二三四五六七八九十]+[、.．]|[（(][一二三四五六七八九十]+[）)])\s*\S/.test(text);
+
+            if (markdownTitle || chineseTitle) {
+                const level = markdownTitle ? Math.min(markdownTitle[0].trim().length, 3) : 2;
+                const heading = makeReplyNode('div', 'reply-heading level-' + level);
+                appendReplyInline(heading, text, mathNodes);
+                appendBlock(heading);
+                continue;
+            }
+
+            // 重要提醒独立着色。
+            if (/^(?:提醒|注意|重要|警告|截止时间|建议|⚠️)\s*[：:]/.test(text)) {
+                const alert = makeReplyNode('div', 'reply-alert');
+                appendReplyInline(alert, text, mathNodes);
+                appendBlock(alert);
+                continue;
+            }
+
+            // 普通列表：- 内容、* 内容、1. 内容等。
+            const bullet = /^[-*•]\s+(.+)$/.exec(text);
+            const numbered = /^(\d+)[.)、]\s+(.+)$/.exec(text);
+            if (bullet || numbered) {
+                const item = makeReplyNode('div',
+                    'reply-list-item' + (numbered ? ' numbered' : ''));
+                if (numbered) {
+                    item.appendChild(makeReplyNode('span', 'reply-list-marker',
+                        numbered[1] + '. '));
+                }
+                appendReplyInline(item, numbered ? numbered[2] : bullet[1], mathNodes);
+                appendBlock(item);
+                continue;
+            }
+
+            // 对单独一行的公式突出显示；若是 TeX 源码自动尝试数学排版。
+            if (looksLikeEquation(text)) {
+                if (/\\(?:frac|sum|begin|sqrt|times|cdot)/.test(text)) {
+                    addMathBlock('\\[' + text + '\\]');
+                } else {
+                    const equation = makeReplyNode('div', 'reply-equation');
+                    appendReplyInline(equation, text, mathNodes);
+                    appendBlock(equation);
+                }
+                continue;
+            }
+
+            const line = makeReplyNode('div', 'reply-line');
+            appendReplyInline(line, text, mathNodes);
+            appendBlock(line);
+        }
+
+        // 只排版一次。若 MathJax 尚未加载或加载失败，降级为可读的 Unicode。
+        if (mathNodes.length) {
+            const mathJax = window.MathJax;
+            if (mathJax && typeof mathJax.typesetPromise === 'function') {
+                try {
+                    await mathJax.startup.promise;
+                    await mathJax.typesetPromise([container]);
+                    return;
+                } catch (error) {
+                    console.warn('公式引擎排版失败，已使用可读文本兜底：', error);
+                }
+            }
+            mathNodes.forEach(node => {
+                if (node.isConnected && node.dataset.texSource) {
+                    node.textContent = readableMath(node.dataset.texSource);
+                }
+            });
+        }
+    }
+
+    async function send() {
+        const text = $input.value.trim();
+        if (!text) return;
+        $input.value = '';
+        addMessage('user', text);
+        const pending = addMessage('bot', '正在思考…');
+        $send.disabled = true;
+        try {
+            const res = await apiFetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId, message: text })
+            });
+            const json = await res.json();
+            if (json.code === 0) {
+                await renderRichReply(pending, json.data?.reply || '');
+            } else {
+                pending.textContent = '出错了：' + json.message;
+            }
+        } catch (e) {
+            pending.textContent = '请求失败：' + e.message;
+        } finally {
+            $send.disabled = false;
+            loadList();
+            $messages.scrollTop = $messages.scrollHeight;
+        }
+    }
+
+    function quick(text) { $input.value = text; send(); }
+
+    $send.onclick = send;
+    $input.onkeydown = e => { if (e.key === 'Enter') send(); };
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.getElementById('tab-course').classList.toggle('active', tab === 'course');
+        document.getElementById('tab-todo').classList.toggle('active', tab === 'todo');
+        loadList();
+    }
+
+    async function loadList() {
+        const url = currentTab === 'course' ? '/api/courses' : '/api/todos';
+        const json = await (await apiFetch(url)).json();
+        const box = document.getElementById('list');
+        box.innerHTML = '';
+        if (json.code === 401) {
+            box.innerHTML = '<div class="empty">接口已启用访问密钥，请点击顶部“设置访问密钥”并输入 APP_API_TOKEN</div>';
+            return;
+        }
+        const rows = json.data || [];
+        if (!rows.length) {
+            box.innerHTML = '<div class="empty">还没有数据，去左边跟助手说一句试试</div>';
+            return;
+        }
+        rows.forEach(r => {
+            const div = document.createElement('div');
+            if (currentTab === 'course') {
+                div.className = 'item';
+                div.innerHTML = '<div class="title">' + esc(r.courseName) + '</div>'
+                    + '<div class="meta">' + WEEK[r.dayOfWeek] + ' ' + r.startTime + '-' + r.endTime
+                    + ' · ' + esc(r.location || '') + ' · ' + esc(r.teacher || '') + '</div>'
+                    + '<div class="item-actions"><button class="secondary" data-action="edit-course" data-id="' + r.id + '">编辑</button><button class="danger" data-action="delete-course" data-id="' + r.id + '">删除课程</button></div>';
+            } else {
+                div.className = 'item' + (r.status === 1 ? ' done' : '');
+                const due = r.dueTime ? String(r.dueTime).replace('T', ' ').slice(0, 16) : '未设截止';
+                div.innerHTML = '<div class="title' + (r.priority === 1 ? ' p1' : '') + '">' + esc(r.title) + '</div>'
+                    + '<div class="meta">' + due + (r.tags ? ' · ' + esc(r.tags) : '') + '</div>'
+                    + '<div class="item-actions">'
+                    + '<button class="secondary" data-action="edit-todo" data-id="' + r.id + '">编辑</button>'
+                    + (r.status === 1 ? '' : '<button class="secondary" data-action="complete-todo" data-id="' + r.id + '">标记完成</button>')
+                    + '<button class="danger" data-action="delete-todo" data-id="' + r.id + '">删除待办</button></div>';
+            }
+            box.appendChild(div);
+        });
+    }
+
+    document.getElementById('list').addEventListener('click', async event => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const { action, id } = button.dataset;
+        if (!id) return;
+        if (action.startsWith('delete') && !window.confirm('确定删除这条记录吗？')) return;
+        try {
+            let response;
+            if (action === 'edit-course') {
+                const all = await (await apiFetch('/api/courses')).json();
+                const item = (all.data || []).find(x => String(x.id) === String(id));
+                if (!item) throw new Error('课程不存在');
+                const courseName = prompt('课程名称', item.courseName); if (courseName === null) return;
+                const dayOfWeek = prompt('星期（1-7）', item.dayOfWeek); if (dayOfWeek === null) return;
+                const startTime = prompt('开始时间（HH:mm）', item.startTime); if (startTime === null) return;
+                const endTime = prompt('结束时间（HH:mm）', item.endTime); if (endTime === null) return;
+                const location = prompt('上课地点', item.location || ''); if (location === null) return;
+                response = await apiFetch('/api/courses/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ courseName, dayOfWeek: Number(dayOfWeek), startTime, endTime, location, teacher: item.teacher, weeks: item.weeks }) });
+            } else if (action === 'edit-todo') {
+                const all = await (await apiFetch('/api/todos')).json();
+                const item = (all.data || []).find(x => String(x.id) === String(id));
+                if (!item) throw new Error('待办不存在');
+                const title = prompt('待办标题', item.title); if (title === null) return;
+                const dueTime = prompt('截止时间（YYYY-MM-DDTHH:mm:ss，可留空）', item.dueTime || ''); if (dueTime === null) return;
+                response = await apiFetch('/api/todos/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, dueTime: dueTime || null, priority: item.priority, content: item.content, tags: item.tags }) });
+            } else if (action === 'delete-course' || action === 'delete-todo') {
+                response = await apiFetch((action === 'delete-course' ? '/api/courses/' : '/api/todos/') + encodeURIComponent(id), { method: 'DELETE' });
+            } else if (action === 'complete-todo') {
+                response = await apiFetch('/api/todos/' + encodeURIComponent(id) + '/status?status=1', { method: 'PUT' });
+            }
+            const result = await response.json();
+            if (result.code !== 0) throw new Error(result.message || '操作失败');
+            loadList();
+        } catch (error) {
+            alert('操作失败：' + error.message);
+        }
+    });
+
+    async function restoreHistory() {
+        try {
+            const response = await apiFetch('/api/chat/history?sessionId=' + encodeURIComponent(sessionId));
+            const result = await response.json();
+            if (result.code !== 0 || !Array.isArray(result.data) || !result.data.length) return false;
+            $messages.replaceChildren();
+            for (const item of result.data) {
+                if (item.role === 'user') addMessage('user', item.content || '');
+                if (item.role === 'assistant' && item.content) {
+                    const bubble = addMessage('bot', '');
+                    await renderRichReply(bubble, item.content);
+                }
+            }
+            $messages.scrollTop = $messages.scrollHeight;
+            return true;
+        } catch (error) {
+            console.warn('恢复历史会话失败：', error);
+            return false;
+        }
+    }
+
+    function enableDueNotifications() {
+        if (!('Notification' in window)) {
+            alert('当前浏览器不支持系统通知');
+            return;
+        }
+        Notification.requestPermission().then(permission => {
+            if (permission === 'granted') {
+                localStorage.setItem('ai-date-notifications', 'enabled');
+                new Notification('日程智能管家', { body: '到期提醒已开启。保持网页打开即可接收提醒。' });
+            }
+        });
+    }
+
+    async function checkDueNotifications() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        try {
+            const result = await (await apiFetch('/api/todos')).json();
+            const now = Date.now();
+            (result.data || []).filter(todo => todo.status === 0 && todo.dueTime).forEach(todo => {
+                const due = new Date(todo.dueTime).getTime();
+                const key = 'ai-date-notified-' + todo.id + '-' + String(todo.dueTime);
+                if (due >= now && due - now <= 30 * 60 * 1000 && !localStorage.getItem(key)) {
+                    new Notification('待办即将到期', { body: todo.title + ' · ' + new Date(due).toLocaleString() });
+                    localStorage.setItem(key, '1');
+                }
+            });
+        } catch (error) { console.warn('检查待办提醒失败：', error); }
+    }
+    document.getElementById('notify-enable').addEventListener('click', enableDueNotifications);
+    document.getElementById('api-token').addEventListener('click', () => {
+        const value = window.prompt('请输入部署时设置的 APP_API_TOKEN。留空则清除本机密钥。', '');
+        if (value === null) return;
+        if (value.trim()) sessionStorage.setItem('ai-date-api-token', value.trim());
+        else sessionStorage.removeItem('ai-date-api-token');
+        loadList();
+    });
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, c =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    (async () => {
+        const restored = await restoreHistory();
+        if (!restored) addMessage('bot', '你好，我是你的日程管家。可以问我「周三有什么课」，或者让我记一条待办、排一周的复习计划。');
+        loadList();
+        checkDueNotifications();
+        window.setInterval(checkDueNotifications, 5 * 60 * 1000);
+    })();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

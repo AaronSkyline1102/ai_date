@@ -1,0 +1,142 @@
+package com.example.assistant.service;
+
+import com.example.assistant.config.LlmProperties;
+import com.example.assistant.dto.ChatResponse;
+import com.example.assistant.llm.LlmClient;
+import com.example.assistant.tools.AgentTool;
+import com.example.assistant.tools.ToolRegistry;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 【整个项目的心脏】对话编排服务。
+ *
+ * 流程（这就是一个最小可用的 Agent 循环）：
+ *
+ *   1. 拼装 messages = 系统提示 + 历史记忆 + 用户新消息
+ *   2. 带着工具清单请求大模型
+ *   3. 模型返回两种可能：
+ *        a) 直接给文字  -> 结束，返回给用户
+ *        b) 要求调工具  -> 我们执行工具，把结果作为 role=tool 的消息追加进去，回到第 2 步
+ *   4. 最多循环 maxToolLoops 次，防止无限循环
+ */
+@Service
+public class ChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
+
+    private final LlmClient llmClient;
+    private final ToolRegistry toolRegistry;
+    private final MemoryService memoryService;
+    private final PromptBuilder promptBuilder;
+    private final LlmProperties llmProperties;
+    private final ObjectMapper om = new ObjectMapper();
+
+    public ChatService(LlmClient llmClient, ToolRegistry toolRegistry, MemoryService memoryService,
+                       PromptBuilder promptBuilder, LlmProperties llmProperties) {
+        this.llmClient = llmClient;
+        this.toolRegistry = toolRegistry;
+        this.memoryService = memoryService;
+        this.promptBuilder = promptBuilder;
+        this.llmProperties = llmProperties;
+    }
+
+    public ChatResponse chat(String sessionId, String userMessage) {
+        List<Map<String, Object>> messages = new ArrayList<>();
+        messages.add(promptBuilder.systemMessage());
+        messages.addAll(memoryService.loadHistory(sessionId, 10));
+
+        Map<String, Object> userMsg = new LinkedHashMap<>();
+        userMsg.put("role", "user");
+        userMsg.put("content", userMessage);
+        messages.add(userMsg);
+        memoryService.save(sessionId, "user", userMessage, null);
+
+        List<String> trace = new ArrayList<>();
+
+        for (int loop = 0; loop < llmProperties.getMaxToolLoops(); loop++) {
+            JsonNode assistantMessage;
+            try {
+                assistantMessage = llmClient.chat(messages, toolRegistry.toolSpecs());
+            } catch (Exception e) {
+                log.error("AI 请求失败，会话 {} 将返回可恢复提示", sessionId, e);
+                String fallback = "我暂时无法连接 AI 服务。你的这条消息已经保留，请检查模型配置或稍后重试。";
+                memoryService.save(sessionId, "assistant", fallback, null);
+                return new ChatResponse(fallback, trace);
+            }
+            JsonNode toolCalls = assistantMessage.get("tool_calls");
+
+            // 情况 a：模型不再需要工具，直接给出最终答案
+            if (toolCalls == null || !toolCalls.isArray() || toolCalls.isEmpty()) {
+                String reply = readContent(assistantMessage);
+                memoryService.save(sessionId, "assistant", reply, null);
+                return new ChatResponse(reply, trace);
+            }
+
+            // 情况 b：模型要求调工具。先把它这条"决策消息"原样放回上下文
+            Map<String, Object> decision = new LinkedHashMap<>();
+            decision.put("role", "assistant");
+            decision.put("content", readContent(assistantMessage));
+            decision.put("tool_calls", om.convertValue(toolCalls,
+                    new com.fasterxml.jackson.core.type.TypeReference<List<Map<String, Object>>>() {}));
+            messages.add(decision);
+
+            for (JsonNode call : toolCalls) {
+                String callId = call.path("id").asText();
+                String toolName = call.path("function").path("name").asText();
+                String argsJson = call.path("function").path("arguments").asText("{}");
+                if (argsJson == null || argsJson.isBlank()) {
+                    argsJson = "{}";
+                }
+
+                String toolResult = invokeTool(toolName, argsJson);
+                log.debug("工具调用 {} 参数 {} 结果 {}", toolName, argsJson, toolResult);
+                trace.add(toolName + "(" + argsJson + ") -> " + toolResult);
+                memoryService.save(sessionId, "tool", toolResult, toolName);
+
+                Map<String, Object> toolMsg = new LinkedHashMap<>();
+                toolMsg.put("role", "tool");
+                toolMsg.put("tool_call_id", callId);
+                toolMsg.put("name", toolName);
+                toolMsg.put("content", toolResult);
+                messages.add(toolMsg);
+            }
+        }
+
+        String fallback = "抱歉，我尝试了多轮仍然没能完成这个任务，可以换个说法再问一次吗？";
+        memoryService.save(sessionId, "assistant", fallback, null);
+        return new ChatResponse(fallback, trace);
+    }
+
+    /** 安全地取出 content：模型在调用工具时 content 往往是 null */
+    private String readContent(JsonNode message) {
+        JsonNode node = message.get("content");
+        return (node == null || node.isNull()) ? "" : node.asText("");
+    }
+
+    /** 执行单个工具，任何异常都转成 JSON 错误信息返回给模型，让模型自己决定怎么补救 */
+    private String invokeTool(String toolName, String argsJson) {
+        try {
+            AgentTool tool = toolRegistry.get(toolName);
+            if (tool == null) {
+                return "{\"error\":\"不存在名为 " + toolName + " 的工具\"}";
+            }
+            return tool.execute(om.readTree(argsJson));
+        } catch (Exception e) {
+            log.warn("工具 {} 执行失败", toolName, e);
+            try {
+                return om.writeValueAsString(Map.of("error", e.getMessage() == null ? "工具执行失败" : e.getMessage()));
+            } catch (Exception ignored) {
+                return "{\"error\":\"工具执行失败\"}";
+            }
+        }
+    }
+}

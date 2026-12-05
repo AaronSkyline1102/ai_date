@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--XML文件的标准声明，指定XML版本和文件编码-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!--指定当前POM模型的版本-->
+
+    <parent>
+        <!--
+        parent父工程继承（Spring Boot核心）
+        作用：统一版本管理，后续添加的所有Spring Boot相关依赖（比如spring-boot-starter-web）都不用手动写版本号，自动和父工程的3.2.0保持一致，彻底避免版本冲突。
+             统一默认配置：实际上，spring-boot-starter父工程李本身就已经定义了这些默认值，也就是可以删去properties里面的三行。
+        -->
+        <groupId>org.springframework.boot</groupId>
+        <!--组织/团队的唯一标识，Spring官方的标识就是org.springframework.boot-->
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <!--项目/模块的唯一标识，这里是Spring Boot父启动器-->
+        <version>3.2.5</version>
+        <!--父工程的版本-->
+        <relativePath/>
+    </parent>
+
+    <groupId>com.aaron</groupId>
+    <artifactId>ai_date</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>ai_date</name>
+    <description>日程智能管家 —— 基于大模型的个人日程助手</description>
+
+    <!--
+    这三个标签合称Maven坐标（GAV），可以在全世界范围内唯一标识一个Maven项目。
+    groupId：一般是公司/个人的包名反写；
+    artifactId：项目/模块的名称；
+    version：项目版本号
+    -->
+
+    <properties>
+        <java.version>17</java.version>
+        <mybatis-plus.version>3.5.5</mybatis-plus.version>
+    </properties>
+
+    <dependencies>
+        <!-- Web：提供 @RestController、内嵌 Tomcat、Jackson JSON -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- 参数校验 @NotBlank 等 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- MyBatis-Plus：操作数据库 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+            <version>${mybatis-plus.version}</version>
+        </dependency>
+
+        <!-- H2：内嵌数据库，零安装，默认使用 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- MySQL：切换 profile=mysql 时使用 -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- 接口文档：启动后自动生成 Swagger UI，答辩演示很加分 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.3.0</version>
+        </dependency>
+
+        <!-- Lombok：@Data 自动生成 getter/setter -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

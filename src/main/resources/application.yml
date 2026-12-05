@@ -1,0 +1,85 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    #项目名称
+    name: ai_date
+
+  #数据库配置
+  datasource:
+    # 数据库驱动(JDBC驱动类)
+    driver-class-name: org.h2.Driver
+    # 数据库地址
+    #可拆成jdbc:h2:file:./data/assistant;文件数据库，如果实内存数据库，项目停止后数据就没了，但文件数据库新增一个项目，项目再重新启动，这条数据仍然存在
+    #MODE=MySQL;使用后H2会提高对MySQL风格SQL的兼容性，但H2的MYSQL Mode不等于真正的MySQl，
+    #DATABASE_TO_LOWER=TRUE;H2尽量吧数据库对象名转为小写
+    url: jdbc:h2:file:./data/assistant;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    # 数据库用户名
+    username: sa
+    # 数据库密码
+    password: ${DB_PASSWORD:}
+
+  #SQL自动初始化,作用：Spring Boot启动时自动执行schema.sql
+  sql:
+    init:
+      mode: always
+      #每次启动应用都执行初始化SQL,有坑：schema要写CREATE TABLE IF NOT EXISTS schedule防止重复建表报错
+      schema-locations: classpath:schema.sql
+
+  #H2自带一个网页版数据库管理工具
+  h2:
+    console:
+      enabled: false     # 默认关闭管理控制台，避免生产环境暴露数据库
+      path: /h2-console
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    #规定日期格式
+    time-zone: GMT+8
+    #表示JSON时间转换时使用：东八区
+
+# MyBatis 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    #下划线转驼峰
+    # 生产环境不输出 SQL 与敏感参数
+  global-config:
+    db-config:
+      id-type: auto
+      #表示MyBatis-Plus默认使用：数据库自增主键
+
+# ===== 大模型配置 =====
+llm:
+  # true = 本地模拟模式（不联网、不花钱，也能完整跑通"意图->工具->回答"流程）
+  # false = 调用真实大模型
+  mock: false
+  # 兼容 OpenAI 协议的服务地址（末尾不要带 /chat/completions）
+  # DeepSeek:  https://api.deepseek.com/v1
+  # 通义千问:  https://dashscope.aliyuncs.com/compatible-mode/v1
+  # 智谱 GLM:  https://open.bigmodel.cn/api/paas/v4
+  # 月之暗面:  https://api.moonshot.cn/v1
+  base-url: https://api.deepseek.com/v1
+  api-key: ${LLM_API_KEY:}      # 建议用环境变量，不要把 key 写进代码仓库
+  model: deepseek-flash
+  temperature: 0.3
+  max-tool-loops: 5
+  timeout-seconds: 60
+
+app:
+  default-user-id: ${APP_DEFAULT_USER_ID:u001}
+  reminder-enabled: false
+  reminder-cron: "0 0 8 * * *"
+  semester-start-date: ${SEMESTER_START_DATE:}
+  api-token: ${APP_API_TOKEN:}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.example.assistant: info
