@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <meta name="description" content="日常智能管家，帮你查课表、记待办、安排每一天。">
+    <title>日常智能管家 · 界面预览</title>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('ai-date-preview-theme') === 'light' ? 'light' : 'dark'; } catch (_) {}</script>
+    <style>/* 黑白双主题：所有业务区域使用同一组颜色变量。 */
+:root{color-scheme:dark;--bg:#0e0e0f;--side:#171718;--surface:#202022;--hover:#29292c;--selected:#303034;--text:#ededee;--muted:#a2a2a8;--faint:#76767e;--line:#2c2c30;--strong:#ececed;--on-strong:#19191b;--user:#29292c;--danger:#ed9c94;--danger-bg:#342321;--good:#97b9a5;--shadow:0 22px 80px #0006;--code:#1c1c1f;--math:#b7a9d7;--time:#94b6cc;--alert:#d9ac87;--brand:#e4e4e7;--sidebar-width:268px;--planner-width:324px;--rail-space:64px}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--side:#f7f7f8;--surface:#f1f1f3;--hover:#e9e9ec;--selected:#e5e5e9;--text:#242426;--muted:#65656d;--faint:#84848c;--line:#e3e3e8;--strong:#262629;--on-strong:#fff;--user:#f1f1f3;--danger:#b74b40;--danger-bg:#fcece8;--good:#407556;--shadow:0 22px 80px #2222;--code:#f5f5f7;--math:#775b9e;--time:#356a8c;--alert:#946330;--brand:#323237}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button,input,textarea,select{outline-offset:4px}button{border:0;background:none}button:disabled{cursor:default;opacity:.38}button:focus-visible,a:focus-visible{outline:2px solid var(--muted)}input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--muted)}[hidden]{display:none!important}.icon-definitions{position:absolute;width:0;height:0;overflow:hidden}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.icon-button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;color:var(--muted);flex-shrink:0;transition:background .15s,color .15s}.icon-button:hover:not(:disabled){background:var(--hover);color:var(--text)}.icon-button.small{width:28px;height:28px}.icon-button.small .icon{width:16px;height:16px}.app-shell{display:flex;height:100vh;height:100dvh;overflow:hidden}.sidebar{width:var(--sidebar-width);flex-shrink:0;background:var(--side);display:flex;flex-direction:column;padding:13px 12px 12px;border-right:1px solid var(--line);transition:width .22s ease;z-index:25}.brand-row{height:43px;display:flex;align-items:center;gap:7px;margin-bottom:17px}.brand{display:flex;align-items:center;gap:9px;color:var(--text);font-size:15px;font-weight:650;text-decoration:none;white-space:nowrap;min-width:0;flex:1}.brand-icon{width:24px;height:24px;color:var(--brand);stroke-width:1.4}.sidebar-toggle{margin-left:auto}.new-chat{display:flex;align-items:center;gap:11px;text-align:left;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-weight:500;white-space:nowrap;min-height:44px;margin-bottom:14px}.new-chat:hover{background:var(--hover)}.new-chat kbd{margin-left:auto;color:var(--faint);font-family:inherit;font-size:16px;font-weight:400}.workspace-nav{display:grid;gap:3px;padding-bottom:23px}.nav-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 12px;border-radius:9px;white-space:nowrap;color:var(--muted)}.nav-item:hover{background:var(--hover);color:var(--text)}.nav-item .icon{width:19px;height:19px}.history-heading{display:flex;justify-content:space-between;align-items:center;color:var(--faint);font-size:12px;padding:0 9px 6px;min-height:32px}.history-search-wrap{padding:0 3px 10px}.history-search-wrap input{width:100%;padding:8px 10px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:12px}.conversation-list{min-height:0;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--selected) transparent;padding-bottom:16px}.conversation-group{padding:12px 10px 5px;color:var(--faint);font-size:11px}.conversation-item{display:flex;width:100%;gap:5px;align-items:center;justify-content:space-between;padding:10px 10px;border-radius:8px;text-align:left;color:var(--muted)}.conversation-item:hover{background:var(--hover);color:var(--text)}.conversation-item.active{background:var(--selected);color:var(--text)}.conversation-item .conversation-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.conversation-item .conversation-time{flex:0 0 auto;font-size:10px;color:var(--faint);margin-left:5px}.sidebar-empty{padding:22px 13px;color:var(--faint);font-size:12px;line-height:1.9}.sidebar-empty .text-button{display:block;margin:8px 0 0}.sidebar-footer{border-top:1px solid var(--line);padding-top:10px;margin-top:auto}.sidebar-footer .nav-item{padding:8px 7px;gap:10px}.user-avatar{background:var(--selected);width:31px;height:31px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--text);font-size:12px;flex-shrink:0}.profile-label{display:flex;flex-direction:column;flex:1;line-height:1.6}.profile-label strong{font-size:12px;font-weight:500;color:var(--text)}.profile-label small{font-size:10px;color:var(--faint)}.workspace{display:flex;flex-direction:column;min-width:0;flex:1;position:relative}.topbar{height:67px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:0 26px}.topbar-left{display:flex;align-items:center;min-width:0;gap:10px}.conversation-heading{display:flex;flex-direction:column;min-width:0}.conversation-heading>span{font-size:14px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px}.conversation-heading small{color:var(--faint);font-size:10px;letter-spacing:.1px}.workbench-toggle{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);white-space:nowrap}.workbench-toggle .icon{width:16px;height:16px}.workbench-toggle:hover,.workbench-toggle[aria-expanded=true]{background:var(--surface);color:var(--text)}.chat-area{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}.message-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:28px calc(26px + var(--rail-space)) 24px 26px;scrollbar-width:thin;scrollbar-color:var(--selected) transparent}.messages,.history-notice{width:100%;max-width:790px;margin:0 auto}.history-notice{font-size:11px;color:var(--faint);text-align:center;padding-bottom:24px}.message-row{width:100%;margin:0 0 29px;display:flex;flex-direction:column;align-items:flex-start}.message-row.user{align-items:flex-end}.message-meta{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--faint);margin:0 0 8px}.message-meta .icon{height:17px;width:17px;color:var(--muted)}.message-bubble{font-size:15px;line-height:1.9;max-width:100%;min-width:0;overflow-wrap:anywhere}.user .message-bubble{background:var(--user);border:1px solid var(--line);border-radius:18px 18px 5px 18px;padding:11px 18px;max-width:85%;white-space:pre-wrap}.assistant .message-bubble{width:100%}.message-row.error .message-bubble{color:var(--danger)}.thinking{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;min-height:30px}.thinking-dots{display:flex;gap:4px}.thinking-dots span{width:4px;height:4px;border-radius:50%;background:var(--muted);animation:pulse 1.1s infinite}.thinking-dots span:nth-child(2){animation-delay:.15s}.thinking-dots span:nth-child(3){animation-delay:.3s}@keyframes pulse{0%,75%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;flex:1;padding:25px calc(26px + var(--rail-space)) 34px 26px}.eyebrow{color:var(--faint);font-size:11px;letter-spacing:1px}.empty-state .eyebrow{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.8px;margin-bottom:16px}.status-dot{display:inline-block;width:5px;height:5px;background:var(--good);border-radius:50%}.empty-state h1{font-size:clamp(28px,2.5vw,37px);line-height:1.5;font-weight:550;letter-spacing:-.8px;margin:0 0 12px}.empty-state p{font-size:13px;color:var(--muted);margin:0}.composer-wrap{padding:11px calc(26px + var(--rail-space)) 15px 26px;flex-shrink:0}.is-empty .composer-wrap{flex:1;padding-top:0}.composer{display:flex;flex-direction:column;max-width:790px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px 15px 10px;transition:border-color .15s}.composer:focus-within{border-color:var(--faint)}.composer textarea{width:100%;min-height:35px;max-height:180px;resize:none;padding:0 3px 5px;line-height:1.6;background:none;border:0;color:var(--text);font-size:15px;outline:none}.composer textarea::placeholder{color:var(--faint)}.composer-actions{display:flex;align-items:center;gap:11px}.composer-mode{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);white-space:nowrap}.composer-mode .icon{width:14px;height:14px;stroke-width:1.3}.composer-hint{font-size:10px;color:var(--faint);margin-left:auto}.send-button{width:33px;height:33px;display:grid;place-items:center;border-radius:50%;background:var(--strong);color:var(--on-strong);margin-left:auto;flex:0 0 auto}.send-button .icon{width:19px;height:19px;stroke-width:2}.send-button:not(:disabled):hover{filter:brightness(.9)}.send-button:disabled{opacity:.25}.suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:790px;margin:21px auto 0}.suggestions button{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:nowrap}.suggestions button .icon{width:14px;height:14px}.suggestions button:hover{background:var(--surface);color:var(--text)}.composer-note{font-size:10px;color:var(--faint);text-align:center;margin:11px 0 0}.is-empty .composer-note{margin-top:20px}.utility-rail{position:absolute;top:91px;right:17px;display:flex;align-items:center;flex-direction:column;gap:12px;z-index:4}.rail-toggle{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--selected);color:var(--muted)}.rail-toggle .icon{width:14px;height:14px}.rail-toggle:hover{color:var(--text)}.rail-actions{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);border-radius:25px;padding:12px 3px;background:var(--bg)}.rail-actions .icon-button{width:36px;height:36px;border-radius:50%}.rail-actions .icon{width:22px;height:22px;stroke-width:1.5}.rail-divider{height:1px;width:23px;background:var(--line);margin:3px 0}.rail-collapsed .rail-toggle .icon{transform:rotate(180deg)}.rail-collapsed .rail-actions{display:none}.planner{width:var(--planner-width);flex:0 0 auto;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:24}.planner-heading{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 17px}.planner-heading h2{font-size:19px;font-weight:550;margin:4px 0 0}.planner-heading .eyebrow{font-size:10px;letter-spacing:1.2px}.planner-tabs{margin:0 18px 10px;border-radius:10px;background:var(--surface);padding:4px;display:flex;gap:4px}.planner-tabs button{flex:1;padding:7px;border-radius:7px;color:var(--muted);font-size:12px}.planner-tabs button.active{color:var(--text);background:var(--selected)}.planner-summary{display:flex;align-items:center;justify-content:space-between;padding:2px 19px 9px;font-size:11px;color:var(--faint)}.list{overflow:auto;flex:1;min-height:0;padding:0 17px 14px;scrollbar-width:thin}.item{border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:9px;background:var(--bg)}.item .item-top{display:flex;align-items:flex-start;gap:9px}.item .title{font-size:12px;font-weight:550;line-height:1.7;overflow-wrap:anywhere;flex:1;margin:0}.item.done .title{text-decoration:line-through;color:var(--faint)}.item .meta{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.8;overflow-wrap:anywhere}.item .item-description{font-size:11px;color:var(--faint);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}.priority{font-size:9px;border-radius:5px;padding:1px 5px;background:var(--surface);color:var(--faint);white-space:nowrap;line-height:1.8}.priority.high{color:var(--alert);background:var(--surface)}.item-actions{display:flex;align-items:center;gap:5px;margin-top:9px}.item-actions button{padding:3px 6px;font-size:10px;color:var(--muted);border-radius:5px;display:flex;align-items:center;gap:4px}.item-actions button:hover{background:var(--hover);color:var(--text)}.item-actions .icon{width:12px;height:12px}.item-actions .delete-item{margin-left:auto;color:var(--faint)}.item-actions .delete-item:hover{color:var(--danger)}.empty{padding:38px 17px;font-size:12px;color:var(--faint);text-align:center;line-height:1.9}.empty .icon{width:26px;height:26px;display:block;margin:0 auto 12px}.planner-footer{border-top:1px solid var(--line);padding:13px 18px;display:flex;gap:8px;align-items:center;font-size:10px;color:var(--faint)}.planner-footer .icon{width:15px;height:15px}.modal-dialog{width:min(510px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:auto}.modal-dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}.modal-header{padding:25px 25px 21px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.modal-header h2{font-size:23px;font-weight:650;margin:0 0 6px}.modal-header p{font-size:12px;color:var(--muted);margin:0;line-height:1.8}.modal-header .icon-button{width:28px;height:28px;margin:2px -5px 0 0}.format-list{padding:24px;display:grid;gap:12px}.format-card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:16px 17px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.format-card:hover:not(:disabled){background:var(--hover);border-color:var(--faint)}.format-icon{display:grid;place-items:center;border-radius:10px;width:43px;height:43px;flex-shrink:0}.format-icon.blue{color:#9db9ed;background:#283244}.format-icon.rose{color:#dfabc9;background:#3d2e3b}:root[data-theme=light] .format-icon.blue{color:#4267a4;background:#e4ecfa}:root[data-theme=light] .format-icon.rose{color:#9b4f7f;background:#f5e6ef}.format-icon .icon{width:23px;height:23px}.format-card strong{display:block;font-weight:550;font-size:15px}.format-card small{display:block;font-size:11px;color:var(--muted);margin-top:3px}.card-arrow{color:var(--faint);margin-left:auto;width:15px;height:15px}.dialog-footnote{font-size:11px;line-height:1.8;color:var(--faint);margin:6px 2px 0}.settings-body{padding:0 25px 20px}.settings-section{padding:20px 0;border-bottom:1px solid var(--line)}.settings-section:last-child{border-bottom:0;padding-bottom:0}.settings-section h3,.settings-section label{display:block;font-weight:550;font-size:13px;margin:0 0 10px}.setting-description{font-size:11px;color:var(--muted);margin:7px 0 12px;line-height:1.9}.theme-options{display:flex;gap:10px}.theme-options button{border:1px solid var(--line);border-radius:9px;padding:11px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;flex:1;color:var(--muted)}.theme-options button[aria-pressed=true]{background:var(--selected);border-color:var(--muted);color:var(--text)}.theme-options .icon{width:18px;height:18px}.secondary-button,.primary-button{font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px}.secondary-button{background:var(--hover);color:var(--text)}.secondary-button:hover{background:var(--selected)}.primary-button{background:var(--strong);color:var(--on-strong)}#api-token-input{width:100%;padding:10px 11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:12px;margin-bottom:10px}.help-body{padding:19px 25px 25px;display:grid;gap:8px}.help-body button{display:flex;align-items:center;gap:16px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:12px}.help-body button .icon{margin-left:auto;width:15px;height:15px;transform:rotate(45deg);color:var(--faint)}.help-body button:hover{background:var(--hover)}.edit-fields{padding:22px 25px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.edit-field{display:flex;flex-direction:column;gap:6px}.edit-field.full{grid-column:1/-1}.edit-field label{font-size:12px;color:var(--muted)}.edit-field input,.edit-field select{width:100%;padding:9px 11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13px}.edit-actions{padding:0 25px 24px;display:flex;justify-content:flex-end;gap:8px}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:100;padding:11px 18px;border:1px solid var(--line);border-radius:10px;background:var(--selected);color:var(--text);box-shadow:var(--shadow);font-size:12px;max-width:calc(100vw - 30px);overflow-wrap:anywhere}.notice{font-size:12px;line-height:1.8;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:9px;margin:5px calc(26px + var(--rail-space)) 5px 26px}.error-notice{background:var(--danger-bg);color:var(--danger)}.text-button{font-size:12px;text-decoration:underline;text-underline-offset:3px;color:inherit;white-space:nowrap;padding:0}.notice .text-button{margin-left:auto}.noscript-notice{position:fixed;inset:0;background:var(--bg);color:var(--text);z-index:200;display:grid;place-items:center}.mobile-menu{display:none}.drawer-scrim{position:fixed;inset:0;z-index:20;background:#0009;cursor:default}
+/* 富文本来自受控 DOM，保留原项目的代码、列表、表格与数学降级显示。 */
+.reply-heading{font-size:17px;font-weight:650;line-height:1.6;margin:19px 0 10px}.reply-heading:first-child{margin-top:0}.reply-heading.level-1{font-size:20px}.reply-heading.level-3{font-size:16px}.reply-line{margin:4px 0;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.reply-gap{height:10px}.reply-list-item{position:relative;padding-left:18px;margin:5px 0;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}.reply-list-item::before{content:"•";position:absolute;left:2px;color:var(--muted)}.reply-list-item.numbered::before{content:none}.reply-list-item.numbered{padding-left:0}.reply-list-marker{font-weight:600}.reply-time{color:var(--time);font-variant-numeric:tabular-nums}.reply-equation{color:var(--math);background:var(--code);border-left:2px solid var(--math);padding:10px 13px;margin:12px 0;border-radius:0 8px 8px 0;line-height:1.9;overflow:auto;white-space:pre-wrap}.reply-math-inline{color:var(--math)}.reply-alert{color:var(--alert);background:var(--code);border-left:2px solid var(--alert);padding:10px 13px;margin:12px 0;border-radius:0 8px 8px 0;line-height:1.9;white-space:pre-wrap}.reply-code{padding:14px 16px;margin:13px 0;border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--code);color:var(--text);font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:4}.reply-inline-code{border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--code);font: .88em ui-monospace,SFMono-Regular,Consolas,monospace}.reply-strong{font-weight:650}.reply-table-wrap{overflow:auto;margin:13px 0;border:1px solid var(--line);border-radius:9px}.reply-table{width:100%;border-collapse:collapse;font-size:13px;white-space:normal}.reply-table th,.reply-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 12px;text-align:left;min-width:85px}.reply-table th{background:var(--code);font-weight:550}.reply-table tr:last-child td{border-bottom:0}.reply-table th:last-child,.reply-table td:last-child{border-right:0}mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+@media(min-width:851px){.sidebar-collapsed .sidebar{width:66px;padding-left:10px;padding-right:10px}.sidebar-collapsed .sidebar .expanded-only{display:none!important}.sidebar-collapsed .brand-row{justify-content:center}.sidebar-collapsed .sidebar-toggle{margin:auto}.sidebar-collapsed .new-chat{justify-content:center;padding:10px}.sidebar-collapsed .nav-item{justify-content:center;padding:10px}.sidebar-collapsed .sidebar-footer .nav-item{padding:8px 0}.sidebar-collapsed .workspace-nav{gap:8px}.sidebar-collapsed .new-chat .icon{width:20px;height:20px}}
+@media(max-width:1200px){:root{--sidebar-width:244px;--planner-width:310px}.planner{position:fixed;right:0;top:0;bottom:0;box-shadow:var(--shadow)}.conversation-heading>span{max-width:300px}.planner-open .utility-rail{visibility:hidden}}
+@media(max-width:850px){:root{--rail-space:43px}.sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;transform:translateX(-100%);transition:transform .2s;box-shadow:none}.history-open .sidebar{transform:translateX(0);box-shadow:var(--shadow)}.mobile-menu{display:flex}.topbar{height:62px;padding:0 14px;gap:8px}.conversation-heading>span{max-width:250px;font-size:13px}.conversation-heading small{font-size:9px}.workbench-toggle{padding:7px 9px}.message-scroll{padding:25px calc(17px + var(--rail-space)) 20px 17px}.composer-wrap{padding:10px calc(17px + var(--rail-space)) 12px 17px}.empty-state{padding-left:17px;padding-right:calc(17px + var(--rail-space));padding-bottom:28px}.utility-rail{right:10px;top:89px;gap:10px}.rail-actions{padding:8px 1px}.rail-actions .icon-button{width:30px;height:34px}.rail-actions .icon{width:19px;height:19px}.notice{margin-left:17px;margin-right:calc(17px + var(--rail-space))}.composer-hint{display:none}.composer-actions{padding-top:2px}.empty-state h1{font-size:29px}.empty-state p{font-size:12px}.suggestions{gap:7px}.suggestions button{padding:7px 9px;font-size:10px}.sidebar-toggle .icon{width:20px}.modal-dialog{max-height:calc(100dvh - 28px)}}
+@media(max-width:560px){:root{--rail-space:0px}.workbench-toggle span{display:none}.workbench-toggle{width:33px;height:33px;padding:0}.workbench-toggle .icon{width:18px;height:18px}.conversation-heading>span{max-width:210px}.conversation-heading small{display:none}.utility-rail{top:66px;right:11px;gap:7px}.rail-toggle{width:22px;height:22px}.rail-actions{border-radius:20px;background:var(--bg)}.rail-actions .icon-button{width:29px;height:30px}.empty-state{padding-left:24px;padding-right:24px;padding-bottom:30px}.empty-state h1{font-size:28px}.empty-state p{max-width:250px;line-height:1.9}.empty-state .eyebrow{font-size:10px;margin-bottom:12px}.message-scroll{padding:26px 54px 16px 18px}.message-scroll .messages{padding-top:12px}.assistant .message-bubble{padding-right:0;font-size:14px}.user .message-bubble{font-size:14px;max-width:86%}.composer-wrap{padding:10px 12px max(12px,env(safe-area-inset-bottom))}.composer{padding:13px 13px 9px;border-radius:19px}.composer textarea{font-size:16px}.suggestions{gap:6px;margin-top:15px}.suggestions button{font-size:10px;padding:7px 8px;border-radius:8px;gap:5px}.suggestions button .icon{width:12px;height:12px}.composer-note{font-size:9px}.is-empty .composer-note{margin-top:17px}.planner{width:min(335px,91vw)}.format-list{padding:20px}.modal-header{padding:22px 20px 18px}.modal-header h2{font-size:21px}.format-card{padding:14px 12px;gap:11px}.format-card small{font-size:10px}.format-icon{width:38px;height:38px}.card-arrow{display:none}.edit-fields{padding:20px}.error-notice{margin-right:45px}.sidebar{width:min(280px,86vw)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.preview-banner{font-size:10px;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:3px 7px;margin-left:12px;white-space:nowrap}@media(max-width:850px){.preview-banner{position:fixed;bottom:4px;right:9px;font-size:8px;border:0;padding:0;z-index:5;pointer-events:none}}
+</style>
+    <script>
+        window.MathJax = {
+            tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true},
+            options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+        };
+    </script>
+</head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M5.6 18.4L18.4 5.6"/><circle cx="12" cy="12" r="6.4"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-compose" viewBox="0 0 24 24"><path d="M13 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7M16 3l5 5M10 14l4-1L22 5a2.1 2.1 0 0 0-3-3l-8 8z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-todo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2M15 14h2M7 17h2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-1 1v-8.5A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="m10 3-.6 2.2-2 .9-2-.8L3 9l1.7 1.5v2.9L3 15l2.4 3.7 2-.8 2 .9L10 21h4l.6-2.2 2-.9 2 .8L21 15l-1.7-1.5v-2.9L21 9l-2.4-3.7-2 .8-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.2A9.2 9.2 0 0 1 10.8 3 9.3 9.3 0 1 0 21 13.2z"/><path d="M18 2v6M15 5h6"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14c-4-4-1-10 4-10s8 6 4 10l-1 2H9zM3 8l-1-1M21 8l1-1M12 1v1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-markdown" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 15V9l3 3 3-3v6M17 9v6m-2-2 2 2 2-2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 1 7M20 3v5h-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M3 21l6-1L21 8a3.5 3.5 0 0 0-5-5L4 15z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+<div class="app-shell" id="app-shell">
+    <button class="drawer-scrim" id="drawer-scrim" aria-label="关闭侧边栏" hidden></button>
+    <aside class="sidebar" id="history-sidebar" aria-label="聊天记录">
+        <div class="brand-row">
+            <a class="brand expanded-only" href="#" aria-label="日常智能管家首页"><svg class="icon brand-icon"><use href="#i-logo"/></svg><span>日常智能管家</span></a>
+            <button class="icon-button sidebar-toggle" id="sidebar-toggle" title="收起聊天记录" aria-label="收起聊天记录" aria-controls="history-sidebar" aria-expanded="true"><svg class="icon"><use href="#i-panel"/></svg></button>
+        </div>
+        <button class="new-chat" id="new-chat" title="新建对话"><svg class="icon"><use href="#i-compose"/></svg><span class="expanded-only">新建对话</span><kbd class="expanded-only">＋</kbd></button>
+        <nav class="workspace-nav" aria-label="我的安排">
+            <button class="nav-item" data-open-tab="todo" title="查看待办"><svg class="icon"><use href="#i-todo"/></svg><span class="expanded-only">我的待办</span></button>
+            <button class="nav-item" data-open-tab="course" title="查看课表"><svg class="icon"><use href="#i-calendar"/></svg><span class="expanded-only">每周课表</span></button>
+        </nav>
+        <div class="history-heading expanded-only"><span>聊天记录</span><button class="icon-button small" id="search-toggle" aria-label="搜索聊天记录" aria-controls="history-search-wrap" aria-expanded="false" title="搜索聊天记录"><svg class="icon"><use href="#i-search"/></svg></button></div>
+        <div class="history-search-wrap expanded-only" id="history-search-wrap" hidden><label class="sr-only" for="history-search">搜索对话标题</label><input id="history-search" type="search" placeholder="搜索对话标题" autocomplete="off"></div>
+        <div class="conversation-list expanded-only" id="conversation-list" aria-label="历史会话列表"><div class="sidebar-empty">正在加载对话…</div></div>
+        <div class="sidebar-footer"><button class="nav-item" id="settings-open" title="设置"><span class="user-avatar">我</span><span class="profile-label expanded-only"><strong>我的工作空间</strong><small>外观与设置</small></span><svg class="icon expanded-only"><use href="#i-settings"/></svg></button></div>
+    </aside>
+    <main class="workspace" id="workspace">
+        <header class="topbar">
+            <div class="topbar-left"><button class="icon-button mobile-menu" id="mobile-menu" aria-label="打开聊天记录" aria-controls="history-sidebar" aria-expanded="false"><svg class="icon"><use href="#i-panel"/></svg></button><div class="conversation-heading"><span id="conversation-title">新对话</span><small id="conversation-subtitle">把计划交给我，把时间留给自己</small></div></div>
+            <button class="workbench-toggle" id="workbench-toggle" aria-controls="planner" aria-expanded="false"><svg class="icon"><use href="#i-calendar"/></svg><span>课表与待办</span></button>
+        </header>
+        <section class="chat-area is-empty" id="chat-area" aria-label="与智能管家对话">
+            <div class="notice error-notice" id="chat-error" role="alert" hidden><span id="chat-error-text"></span><button class="text-button" id="history-retry">重试</button></div>
+            <div class="message-scroll" id="message-scroll" hidden><div class="history-notice" id="history-notice" hidden>这里展示最近的聊天内容，导出可保存完整对话。</div><div class="messages" id="messages" role="log" aria-label="对话内容" aria-live="polite" aria-relevant="additions"></div></div>
+            <section class="empty-state" id="empty-state"><div class="eyebrow"><span class="status-dot"></span> 让每一天，从容一点</div><h1>今天有什么计划？</h1><p>查课表、记待办，或者一起安排接下来的一周。</p></section>
+            <div class="composer-wrap">
+                <form class="composer" id="composer-form"><label class="sr-only" for="input">给智能管家发送消息</label><textarea id="input" rows="1" maxlength="8000" placeholder="有问题，随便问" autocomplete="off"></textarea><div class="composer-actions"><span class="composer-mode"><svg class="icon"><use href="#i-logo"/></svg>日程助手</span><span class="composer-hint">Enter 发送 · Shift + Enter 换行</span><button id="send" class="send-button" type="submit" aria-label="发送消息" title="发送消息" disabled><svg class="icon"><use href="#i-arrow"/></svg></button></div></form>
+                <div class="suggestions" id="suggestions"><button data-prompt="今天有什么课？"><svg class="icon"><use href="#i-calendar"/></svg>看看今天的课</button><button data-prompt="我还有哪些待办没做完？"><svg class="icon"><use href="#i-todo"/></svg>整理我的待办</button><button data-prompt="帮我排一下本周的复习计划"><svg class="icon"><use href="#i-bulb"/></svg>安排一周计划</button></div>
+                <p class="composer-note" id="composer-note">重要日程，请记得核对日期和时间。</p>
+            </div>
+        </section>
+        <aside class="utility-rail" id="utility-rail" aria-label="快捷工具"><button class="rail-toggle" id="rail-toggle" aria-label="收起快捷工具" aria-controls="rail-actions" aria-expanded="true" title="收起快捷工具"><svg class="icon"><use href="#i-chevron"/></svg></button><div class="rail-actions" id="rail-actions"><button class="icon-button" id="theme-toggle" title="切换为白色外观" aria-label="切换为白色外观"><svg class="icon"><use id="theme-icon" href="#i-sun"/></svg></button><button class="icon-button" id="help-open" title="使用提示" aria-label="使用提示"><svg class="icon"><use href="#i-bulb"/></svg></button><div class="rail-divider"></div><button class="icon-button" id="export-open" title="导出当前对话" aria-label="导出当前对话" disabled><svg class="icon"><use href="#i-download"/></svg></button></div></aside>
+    </main>
+    <aside class="planner" id="planner" aria-label="课表与待办" hidden>
+        <div class="planner-heading"><div><span class="eyebrow">我的安排</span><h2>课表与待办</h2></div><button class="icon-button" id="planner-close" aria-label="收起课表与待办" title="收起"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <div class="planner-tabs" role="tablist" aria-label="选择课表或待办"><button id="tab-todo" class="active" role="tab" aria-selected="true" aria-controls="list" data-tab="todo">待办</button><button id="tab-course" role="tab" aria-selected="false" aria-controls="list" data-tab="course" tabindex="-1">课表</button></div>
+        <div class="planner-summary"><span id="list-summary">正在加载…</span><button class="icon-button small" id="list-refresh" title="刷新列表" aria-label="刷新列表"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+        <div class="list" id="list" role="tabpanel" aria-labelledby="tab-todo"></div>
+        <div class="planner-footer"><svg class="icon"><use href="#i-chat"/></svg><span>也可以通过聊天创建和安排待办</span></div>
+    </aside>
+</div>
+<dialog id="export-dialog" class="modal-dialog" aria-labelledby="export-title"><div class="modal-header"><div><h2 id="export-title">导出对话</h2><p>保存当前对话的全部文字内容</p></div><button class="icon-button" data-close-dialog="export-dialog" aria-label="关闭导出窗口"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="format-list"><button class="format-card" data-export="txt"><span class="format-icon blue"><svg class="icon"><use href="#i-file"/></svg></span><span><strong>文本文件</strong><small>TXT 格式，方便保存和直接阅读</small></span><svg class="icon card-arrow"><use href="#i-chevron"/></svg></button><button class="format-card" data-export="md"><span class="format-icon rose"><svg class="icon"><use href="#i-markdown"/></svg></span><span><strong>Markdown</strong><small>保留原始文本、代码和公式标记</small></span><svg class="icon card-arrow"><use href="#i-chevron"/></svg></button><p class="dialog-footnote" id="export-status" role="status">只导出当前会话，不包含工具调用日志。</p></div></dialog>
+<dialog id="settings-dialog" class="modal-dialog" aria-labelledby="settings-title"><div class="modal-header"><div><h2 id="settings-title">设置</h2><p>让工作空间更适合你</p></div><button class="icon-button" data-close-dialog="settings-dialog" aria-label="关闭设置"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="settings-body"><section class="settings-section"><h3>界面外观</h3><div class="theme-options" role="group" aria-label="选择界面外观"><button data-theme-choice="dark"><svg class="icon"><use href="#i-moon"/></svg>黑色</button><button data-theme-choice="light"><svg class="icon"><use href="#i-sun"/></svg>白色</button></div><p class="setting-description">自动记住此浏览器上的选择。</p></section><section class="settings-section"><h3>到期提醒</h3><p class="setting-description">网页打开时，提醒 30 分钟内到期的待办。</p><button class="secondary-button" id="notify-enable" type="button">开启浏览器提醒</button></section><section class="settings-section"><form id="token-form"><label for="api-token-input">接口访问密钥</label><p class="setting-description">如果部署时设置了 APP_API_TOKEN，请在这里填写。仅在当前标签页保存。</p><input id="api-token-input" type="password" placeholder="未设置密钥时可留空" autocomplete="off"><button class="secondary-button" type="submit">保存访问密钥</button></form></section></div></dialog>
+<dialog id="help-dialog" class="modal-dialog" aria-labelledby="help-title"><div class="modal-header"><div><h2 id="help-title">从一句话开始</h2><p>点击示例填入输入框，再按发送</p></div><button class="icon-button" data-close-dialog="help-dialog" aria-label="关闭使用提示"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="help-body"><button data-prompt="周三有什么课？">周三有什么课？<svg class="icon"><use href="#i-arrow"/></svg></button><button data-prompt="帮我记一下周五要交数据库作业">帮我记一下周五要交数据库作业<svg class="icon"><use href="#i-arrow"/></svg></button><button data-prompt="我还有哪些待办没做完？">我还有哪些待办没做完？<svg class="icon"><use href="#i-arrow"/></svg></button><button data-prompt="帮我排一下本周的复习计划">帮我排一下本周的复习计划<svg class="icon"><use href="#i-arrow"/></svg></button></div></dialog>
+<dialog id="edit-dialog" class="modal-dialog" aria-labelledby="edit-title"><form id="edit-form"><div class="modal-header"><div><h2 id="edit-title">编辑记录</h2><p>保存后将更新工作台中的信息</p></div><button type="button" class="icon-button" data-close-dialog="edit-dialog" aria-label="关闭编辑"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="edit-fields" id="edit-fields"></div><div class="edit-actions"><button type="button" class="secondary-button" data-close-dialog="edit-dialog">取消</button><button class="primary-button" type="submit" id="edit-save">保存修改</button></div></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><div class="noscript-notice">请启用 JavaScript 后使用聊天和日程管理。</div></noscript>
+<script>
+/* 仅供离线界面演示：所有示例与编辑保留在内存中，不连接真实模型和数据库。 */
+(() => {
+    const now = new Date();
+    const at = (days, hour, minute) => { const d = new Date(now); d.setDate(d.getDate()+days); d.setHours(hour,minute,0,0); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':00'; };
+    const chats = {
+        'preview-study': [
+            {id:1,role:'user',content:'帮我安排一下本周的复习计划。',createdAt:at(0,9,20)},
+            {id:2,role:'assistant',content:'## 把复习分成几个小目标\n\n我们先给最需要练习的内容留出时间，也给休息留一点空间。\n\n| 时间 | 学习安排 |\n| --- | --- |\n| 19:00–19:45 | 数据结构：复习树与二叉树 |\n| 20:00–20:45 | 数据库：完成两道 SQL 练习 |\n| 21:00–21:20 | 整理今天的错题 |\n\n- 每完成一项，在右侧待办中标记完成。\n- 课程冲突时，可以把复习时段往后调整。\n\n**先完成一个小目标，就已经是很好的开始。**\n\n提醒：以上为界面演示数据。',createdAt:at(0,9,21)}
+        ],
+        'preview-course': [
+            {id:3,role:'user',content:'周三有什么课？',createdAt:at(-1,17,12)},
+            {id:4,role:'assistant',content:'周三的示例课程如下：\n\n- 08:00–09:30　面向对象程序设计\n- 14:50–16:20　数字逻辑基础\n\n你也可以点击「每周课表」查看完整安排。',createdAt:at(-1,17,12)}
+        ],
+        'preview-todos': [
+            {id:5,role:'user',content:'我还有哪些待办没做完？',createdAt:at(-3,20,5)},
+            {id:6,role:'assistant',content:'你可以从这三件小事开始：\n\n1. 复习线性代数的特征值。\n2. 完成数据库实验报告。\n3. 整理 Java 笔记。\n\n这是示例数据，正式运行后会读取你自己的待办。',createdAt:at(-3,20,5)}
+        ]
+    };
+    const todos = [
+        {id:1,title:'完成数据库实验报告',content:'补充查询结果与实验总结',dueTime:at(1,22,0),priority:1,status:0,tags:'学习,数据库'},
+        {id:2,title:'复习线性代数的特征值',content:'完成课后练习 3–5 题',dueTime:at(2,20,0),priority:2,status:0,tags:'学习'},
+        {id:3,title:'整理 Java 笔记',dueTime:at(3,21,0),priority:3,status:0,tags:'Java'},
+        {id:4,title:'列出本周的学习目标',dueTime:at(0,9,0),priority:2,status:1,tags:'计划'}
+    ];
+    const courses = [
+        {id:1,courseName:'线性代数及应用',teacher:'示例教师',location:'教学楼 301',dayOfWeek:1,startTime:'08:00',endTime:'09:30',weeks:'1-16周'},
+        {id:2,courseName:'数据库原理与设计',teacher:'示例教师',location:'教学楼 402',dayOfWeek:2,startTime:'09:40',endTime:'11:10',weeks:'1-16周'},
+        {id:3,courseName:'面向对象程序设计',teacher:'示例教师',location:'实验楼 201',dayOfWeek:3,startTime:'08:00',endTime:'09:30',weeks:'1-16周'},
+        {id:4,courseName:'数字逻辑基础',teacher:'示例教师',location:'教学楼 105',dayOfWeek:3,startTime:'14:50',endTime:'16:20',weeks:'1-16周'}
+    ];
+    let sequence = 7;
+    const result = data => ({ok:true,status:200,json:async()=>({code:0,message:'ok',data:JSON.parse(JSON.stringify(data))})});
+    window.fetch = async (input, options={}) => {
+        const url = new URL(input, 'https://preview.invalid');
+        const method = options.method || 'GET';
+        const sid = url.searchParams.get('sessionId');
+        if(url.pathname === '/api/chat/sessions') return result(Object.entries(chats).map(([sessionId,messages])=>({sessionId,title:messages.find(m=>m.role==='user')?.content.slice(0,48)||'新对话',messageCount:messages.length,updatedAt:messages.at(-1)?.createdAt})).filter(row=>row.messageCount).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))));
+        if(url.pathname === '/api/chat/history' || url.pathname === '/api/chat/export') return result(chats[sid] || []);
+        if(url.pathname === '/api/chat' && method === 'POST') {
+            const body = JSON.parse(options.body);
+            const rows = chats[body.sessionId] ||= [];
+            rows.push({id:sequence++,role:'user',content:body.message,createdAt:at(0,now.getHours(),now.getMinutes())});
+            await new Promise(resolve=>setTimeout(resolve,650));
+            const reply = '这是**离线界面预览**中的示例回复。\n\n你可以体验聊天记录切换、黑白主题、课表与待办面板，以及 TXT / Markdown 导出。\n\n启动项目后，这里会连接你配置的大模型与真实数据库。';
+            rows.push({id:sequence++,role:'assistant',content:reply,createdAt:at(0,now.getHours(),now.getMinutes())});
+            return result({reply,toolTrace:[]});
+        }
+        const course = url.pathname.startsWith('/api/courses');
+        const rows = course ? courses : todos;
+        if(/^\/api\/(courses|todos)$/.test(url.pathname)) return result(rows);
+        const match = url.pathname.match(/^\/api\/(courses|todos)\/(\d+)(\/status)?$/);
+        if(match) {
+            const index = rows.findIndex(row=>String(row.id)===match[2]);
+            if(index>=0) {
+                if(method==='DELETE') rows.splice(index,1);
+                else if(match[3]) rows[index].status=Number(url.searchParams.get('status'));
+                else Object.assign(rows[index],JSON.parse(options.body));
+            }
+            return result(null);
+        }
+        return result(null);
+    };
+    try {
+        localStorage.setItem('ai-date-preview-session-id', 'preview-welcome');
+        localStorage.removeItem('ai-date-preview-notifications');
+    } catch (_) {}
+    const title = document.querySelector('.brand span');
+    title.textContent = '日常智能管家';
+    const banner = document.createElement('div');
+    banner.className='preview-banner'; banner.textContent='界面预览 · 示例数据 · 刷新后恢复';
+    document.querySelector('.topbar-left').append(banner);
+    const token = document.getElementById('api-token-input'); token.disabled=true; token.placeholder='界面预览无需填写密钥';
+    document.querySelector('#token-form button').disabled=true;
+    document.getElementById('notify-enable').disabled=true;
+})();
+
+</script>
+<script>
+'use strict';
+    // 生成受控 DOM 节点，不使用模型输出作为 innerHTML，避免 XSS。
+    function makeReplyNode(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    // 将常用 LaTeX 表达式转换成可阅读的 Unicode 文本，用于 MathJax 加载失败时。
+    function readableMath(raw) {
+        let s = String(raw || '').trim();
+        if ((s.startsWith('\\(') && s.endsWith('\\)')) ||
+            (s.startsWith('\\[') && s.endsWith('\\]'))) {
+            s = s.slice(2, -2).trim();
+        }
+        if (s.startsWith('$$') && s.endsWith('$$')) {
+            s = s.slice(2, -2).trim();
+        }
+
+        function parseBraced(src, from) {
+            if (src[from] !== '{') return null;
+            let depth = 0;
+            for (let k = from; k < src.length; k++) {
+                if (src[k] === '{') depth++;
+                if (src[k] === '}') {
+                    depth--;
+                    if (depth === 0) return { body: src.slice(from + 1, k), next: k + 1 };
+                }
+            }
+            return null;
+        }
+
+        // 2×2 及常见多行矩阵，在缺少公式引擎时用 [行; 行] 表示。
+        s = s.replace(/\\begin\{([pbBvV]?matrix)\}([\s\S]*?)\\end\{\1\}/g,
+            (_, __, body) => '[' + body.trim().split(/\\\\/).map(
+                row => row.split('&').map(cell => readableMath(cell.trim())).join(', ')
+            ).join('; ') + ']');
+
+        // 分数可能包含嵌套括号，逐层读取，避免直接显示 \frac 源码。
+        let cursor = 0, combined = '';
+        const fraction = /\\(?:dfrac|tfrac|frac)\{/g;
+        let match;
+        while ((match = fraction.exec(s)) !== null) {
+            const numerator = parseBraced(s, match.index + match[0].length - 1);
+            const denominator = numerator && parseBraced(s, numerator.next);
+            if (!denominator) continue;
+            combined += s.slice(cursor, match.index) +
+                '(' + readableMath(numerator.body) + ')/(' + readableMath(denominator.body) + ')';
+            cursor = denominator.next;
+            fraction.lastIndex = cursor;
+        }
+        if (cursor > 0) s = combined + s.slice(cursor);
+
+        s = s.replace(/\\(?:sum|prod)_\{([^{}]+)\}\^\{([^{}]+)\}/g,
+            (_, lower, upper) => '∑(' + readableMath(lower) + '→' + readableMath(upper) + ')');
+
+        const superscript = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷',
+            '8':'⁸','9':'⁹','n':'ⁿ','i':'ⁱ','T':'ᵀ','t':'ᵗ','+':'⁺','-':'⁻','=':'⁼',
+            '(':'⁽',')':'⁾' };
+        const subscript = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇',
+            '8':'₈','9':'₉','i':'ᵢ','j':'ⱼ','k':'ₖ','n':'ₙ','m':'ₘ','p':'ₚ',
+            '+':'₊','-':'₋','=':'₌','(':'₍',')':'₎' };
+        function mapScript(kind, content) {
+            const map = kind === '^' ? superscript : subscript;
+            const chars = Array.from(content);
+            return chars.every(ch => Object.hasOwn(map, ch))
+                ? chars.map(ch => map[ch]).join('')
+                : (kind === '^' ? '^(' : '_(') + content + ')';
+        }
+        s = s.replace(/([_^])\{([^{}]*)\}/g, (_, kind, part) => mapScript(kind, part));
+        s = s.replace(/([_^])([a-zA-Z0-9+-])/g, (_, kind, part) => mapScript(kind, part));
+
+        const commands = {
+            times:'×', cdot:'·', div:'÷', pm:'±', sum:'∑', prod:'∏',
+            int:'∫', sqrt:'√', infty:'∞', neq:'≠', ne:'≠',
+            ge:'≥', geq:'≥', le:'≤', leq:'≤', approx:'≈',
+            iff:'⇔', to:'→', rightarrow:'→', Rightarrow:'⇒',
+            leftrightarrow:'↔', Leftrightarrow:'⇔',
+            ldots:'…', cdots:'…', dots:'…', quad:' ', qquad:'  ',
+            alpha:'α', beta:'β', gamma:'γ', delta:'δ', Delta:'Δ',
+            theta:'θ', lambda:'λ', mu:'μ', pi:'π', sigma:'σ',
+            in:'∈', forall:'∀', exists:'∃', det:'det',
+            left:'', right:'', mathrm:'', text:'', operatorname:''
+        };
+        s = s.replace(/\\([a-zA-Z]+)/g, (_, name) =>
+            Object.hasOwn(commands, name) ? commands[name] : name);
+        return s.replace(/[{}]/g, '').replace(/\s{3,}/g, '  ').trim();
+    }
+
+    function appendReplyText(parent, text) {
+        // 时间在日程回复中标蓝，普通文本始终走 textContent。
+        const timePattern = /\b\d{1,2}:\d{2}(?:\s*[-—–~～至]\s*\d{1,2}:\d{2})?\b/g;
+        let last = 0, matched;
+        while ((matched = timePattern.exec(text)) !== null) {
+            if (matched.index > last)
+                parent.appendChild(document.createTextNode(text.slice(last, matched.index)));
+            parent.appendChild(makeReplyNode('span', 'reply-time', matched[0]));
+            last = matched.index + matched[0].length;
+        }
+        if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    }
+
+    function appendReplyInline(parent, text, mathNodes) {
+        // 支持 Markdown 加粗、行内代码以及 \( ... \)，均不显示原始控制标记。
+        const token = /(\\\([\s\S]*?\\\)|\*\*[^*\n]+?\*\*|__[^_\n]+?__|`[^`\n]+`)/g;
+        let last = 0, match;
+        while ((match = token.exec(text)) !== null) {
+            if (match.index > last) appendReplyText(parent, text.slice(last, match.index));
+            const value = match[0];
+            if (value.startsWith('\\(')) {
+                const node = makeReplyNode('span', 'reply-math-inline', value);
+                node.dataset.texSource = value;
+                mathNodes.push(node);
+                parent.appendChild(node);
+            } else if (value.startsWith('**') || value.startsWith('__')) {
+                const node = makeReplyNode('strong', 'reply-strong');
+                appendReplyText(node, value.slice(2, -2));
+                parent.appendChild(node);
+            } else {
+                parent.appendChild(makeReplyNode('code', 'reply-inline-code', value.slice(1, -1)));
+            }
+            last = match.index + value.length;
+        }
+        if (last < text.length) appendReplyText(parent, text.slice(last));
+    }
+
+    function looksLikeEquation(line) {
+        const s = line.trim();
+        if (s.length < 3 || s.length > 180) return false;
+        const chinese = (s.match(/[\u3400-\u9fff]/g) || []).length;
+        const hasMath = /[=＝≠≤≥≈∑√∫]|\\(?:frac|sum|begin|sqrt|times)/.test(s);
+        // 中文较多时不应把整段解释误识别成数学公式。
+        return hasMath && chinese <= Math.max(3, s.length * 0.15);
+    }
+
+    function isMarkdownTableDivider(line) {
+        const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|');
+        return cells.length >= 2 && cells.every(cell => /^:?-{3,}:?$/.test(cell.trim()));
+    }
+
+    function splitMarkdownCells(line) {
+        return line.trim().replace(/^\|/, '').replace(/\|$/, '')
+            .split('|').map(cell => cell.trim());
+    }
+
+    async function renderRichReply(container, reply) {
+        container.replaceChildren();
+        const lines = String(reply ?? '').replace(/\r\n?/g, '\n').split('\n');
+        const mathNodes = [];
+        let lastWasGap = false;
+
+        function addGap() {
+            if (container.childNodes.length && !lastWasGap) {
+                container.appendChild(makeReplyNode('div', 'reply-gap'));
+                lastWasGap = true;
+            }
+        }
+        function appendBlock(block) {
+            container.appendChild(block);
+            lastWasGap = false;
+        }
+        function addMathBlock(value) {
+            const node = makeReplyNode('div', 'reply-equation', value);
+            node.dataset.texSource = value;
+            mathNodes.push(node);
+            appendBlock(node);
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+            const originalLine = lines[i];
+            const trimmed = originalLine.trim();
+
+            if (!trimmed) {
+                addGap();
+                continue;
+            }
+
+            // 代码围栏去掉 ``` 并渲染成可读的代码块。
+            if (/^```/.test(trimmed)) {
+                const codeLines = [];
+                while (++i < lines.length && !/^```/.test(lines[i].trim())) {
+                    codeLines.push(lines[i]);
+                }
+                appendBlock(makeReplyNode('pre', 'reply-code', codeLines.join('\n')));
+                continue;
+            }
+
+            // 单独成行或跨多行的 LaTeX 公式，不再把 \[ 和 \] 原样显示。
+            if (/^(\\\[|\$\$)/.test(trimmed)) {
+                const closing = trimmed.startsWith('\\[') ? '\\]' : '$$';
+                let formula = trimmed;
+                while (!formula.endsWith(closing) && i + 1 < lines.length) {
+                    formula += '\n' + lines[++i];
+                }
+                addMathBlock(formula);
+                continue;
+            }
+
+            // Markdown 表格转成真正的表格（不再显示 |---|）。
+            if (trimmed.includes('|') && i + 1 < lines.length &&
+                isMarkdownTableDivider(lines[i + 1])) {
+                const tableWrap = makeReplyNode('div', 'reply-table-wrap');
+                const table = makeReplyNode('table', 'reply-table');
+                const header = makeReplyNode('thead');
+                const headerRow = makeReplyNode('tr');
+                splitMarkdownCells(originalLine).forEach(cell => {
+                    const th = makeReplyNode('th');
+                    appendReplyInline(th, cell, mathNodes);
+                    headerRow.appendChild(th);
+                });
+                header.appendChild(headerRow);
+                table.appendChild(header);
+                const tbody = makeReplyNode('tbody');
+                i++; // 跳过 |---| 表头分隔线
+                while (i + 1 < lines.length && lines[i + 1].trim().includes('|')) {
+                    const row = makeReplyNode('tr');
+                    splitMarkdownCells(lines[++i]).forEach(cell => {
+                        const td = makeReplyNode('td');
+                        appendReplyInline(td, cell, mathNodes);
+                        row.appendChild(td);
+                    });
+                    tbody.appendChild(row);
+                }
+                table.appendChild(tbody);
+                tableWrap.appendChild(table);
+                appendBlock(tableWrap);
+                continue;
+            }
+
+            // 兼容 "# 标题"、"## 标题"、"一、标题" 等写法。
+            const markdownTitle = /^#{1,6}\s+/.exec(trimmed);
+            const cleaned = markdownTitle
+                ? trimmed.replace(/^#{1,6}\s+/, '')
+                : originalLine.replace(/^\s*#{1,6}(?=\s|$)\s*/, '');
+            const text = cleaned.trim();
+            const chineseTitle = /^(?:[一二三四五六七八九十]+[、.．]|[（(][一二三四五六七八九十]+[）)])\s*\S/.test(text);
+
+            if (markdownTitle || chineseTitle) {
+                const level = markdownTitle ? Math.min(markdownTitle[0].trim().length, 3) : 2;
+                const heading = makeReplyNode('div', 'reply-heading level-' + level);
+                appendReplyInline(heading, text, mathNodes);
+                appendBlock(heading);
+                continue;
+            }
+
+            // 重要提醒独立着色。
+            if (/^(?:提醒|注意|重要|警告|截止时间|建议|⚠️)\s*[：:]/.test(text)) {
+                const alert = makeReplyNode('div', 'reply-alert');
+                appendReplyInline(alert, text, mathNodes);
+                appendBlock(alert);
+                continue;
+            }
+
+            // 普通列表：- 内容、* 内容、1. 内容等。
+            const bullet = /^[-*•]\s+(.+)$/.exec(text);
+            const numbered = /^(\d+)[.)、]\s+(.+)$/.exec(text);
+            if (bullet || numbered) {
+                const item = makeReplyNode('div',
+                    'reply-list-item' + (numbered ? ' numbered' : ''));
+                if (numbered) {
+                    item.appendChild(makeReplyNode('span', 'reply-list-marker',
+                        numbered[1] + '. '));
+                }
+                appendReplyInline(item, numbered ? numbered[2] : bullet[1], mathNodes);
+                appendBlock(item);
+                continue;
+            }
+
+            // 对单独一行的公式突出显示；若是 TeX 源码自动尝试数学排版。
+            if (looksLikeEquation(text)) {
+                if (/\\(?:frac|sum|begin|sqrt|times|cdot)/.test(text)) {
+                    addMathBlock('\\[' + text + '\\]');
+                } else {
+                    const equation = makeReplyNode('div', 'reply-equation');
+                    appendReplyInline(equation, text, mathNodes);
+                    appendBlock(equation);
+                }
+                continue;
+            }
+
+            const line = makeReplyNode('div', 'reply-line');
+            appendReplyInline(line, text, mathNodes);
+            appendBlock(line);
+        }
+
+        // 只排版一次。若 MathJax 尚未加载或加载失败，降级为可读的 Unicode。
+        if (mathNodes.length) {
+            const mathJax = window.MathJax;
+            if (mathJax && typeof mathJax.typesetPromise === 'function') {
+                try {
+                    await mathJax.startup.promise;
+                    await mathJax.typesetPromise([container]);
+                    return;
+                } catch (error) {
+                    console.warn('公式引擎排版失败，已使用可读文本兜底：', error);
+                }
+            }
+            mathNodes.forEach(node => {
+                if (node.isConnected && node.dataset.texSource) {
+                    node.textContent = readableMath(node.dataset.texSource);
+                }
+            });
+        }
+    }
+
+
+</script>
+<script>
+'use strict';
+
+(() => {
+    const $ = id => document.getElementById(id);
+    const WEEK = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    const storage = {
+        get(key, fallback = null, session = false) {
+            try { return (session ? sessionStorage : localStorage).getItem(key) ?? fallback; }
+            catch (_) { return fallback; }
+        },
+        set(key, value, session = false) {
+            try { (session ? sessionStorage : localStorage).setItem(key, value); } catch (_) {}
+        },
+        remove(key, session = false) {
+            try { (session ? sessionStorage : localStorage).removeItem(key); } catch (_) {}
+        }
+    };
+    function makeSessionId() {
+        return 'web-' + (window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    }
+    const savedId = storage.get('ai-date-preview-session-id');
+    const state = {
+        sessionId: savedId && savedId.trim() && savedId.length <= 64 ? savedId : makeSessionId(),
+        sessions: [],
+        messages: [],
+        // 每个请求绑定发起时的会话；切换会话不会把回答写到另一段对话。
+        pending: new Map(),
+        sessionError: '',
+        sessionsLoading: false,
+        historyLoading: false,
+        historyError: false,
+        historyEpoch: 0,
+        sessionsEpoch: 0,
+        listEpoch: 0,
+        theme: storage.get('ai-date-preview-theme') === 'light' ? 'light' : 'dark',
+        sidebarCollapsed: storage.get('ai-date-preview-sidebar-collapsed') === '1',
+        railCollapsed: storage.get('ai-date-preview-rail-collapsed') === '1',
+        plannerOpen: storage.get('ai-date-preview-planner-open') === '1',
+        currentTab: storage.get('ai-date-preview-planner-tab') === 'course' ? 'course' : 'todo',
+        historyOpen: false,
+        listRows: [],
+        listError: false,
+        edit: null,
+        exporting: false,
+        mutationPending: false,
+        toastTimer: null
+    };
+    storage.set('ai-date-preview-session-id', state.sessionId);
+    // 旧试作版曾在本地缓存标题；正式版的历史以数据库为准。
+    storage.remove('ai-date-preview-conversation-cache');
+    const shell = $('app-shell');
+    const input = $('input');
+    const messagesBox = $('messages');
+    const mobile = () => window.matchMedia('(max-width: 850px)').matches;
+    const overlayPlanner = () => window.matchMedia('(max-width: 1200px)').matches;
+
+    function icon(name) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'icon');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', '#i-' + name);
+        svg.append(use);
+        return svg;
+    }
+    function node(tag, className, text) {
+        const result = document.createElement(tag);
+        if (className) result.className = className;
+        if (text !== undefined) result.textContent = String(text);
+        return result;
+    }
+    function toast(message) {
+        const box = $('toast');
+        box.textContent = message;
+        box.hidden = false;
+        window.clearTimeout(state.toastTimer);
+        state.toastTimer = window.setTimeout(() => { box.hidden = true; }, 4800);
+    }
+    async function api(url, options = {}) {
+        const headers = new Headers(options.headers || {});
+        const token = storage.get('ai-date-preview-api-token', '', true);
+        if (token) headers.set('X-API-Token', token);
+        const response = await fetch(url, { ...options, headers });
+        let result;
+        try { result = await response.json(); }
+        catch (_) { throw new Error('服务返回了无法读取的内容，请确认后端已启动。'); }
+        if (response.status === 401 || result.code === 401) {
+            throw new Error('请在左下角「设置」中填写正确的接口访问密钥。');
+        }
+        if (!response.ok || result.code !== 0) {
+            throw new Error(result.message || '操作失败，请稍后重试。');
+        }
+        return result.data;
+    }
+    const jsonOptions = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    function errorMessage(error) {
+        return error instanceof TypeError ? '暂时无法连接服务，请检查网络或后端是否已启动。' : (error.message || '操作失败，请稍后重试。');
+    }
+    function formatDateTime(value) {
+        if (!value) return '';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value).replace('T', ' ').slice(0, 16);
+        return date.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+    function shortTime(value) {
+        if (!value) return '';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        const today = new Date();
+        return date.toDateString() === today.toDateString()
+            ? date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
+            : (date.getMonth() + 1) + '/' + date.getDate();
+    }
+    function groupDate(value) {
+        const date = new Date(value);
+        if (!value || Number.isNaN(date.getTime())) return '更早';
+        const today = new Date();
+        const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+        if (date.toDateString() === today.toDateString()) return '今天';
+        if (date.toDateString() === yesterday.toDateString()) return '昨天';
+        return '更早';
+    }
+    function currentSummary() { return state.sessions.find(row => row.sessionId === state.sessionId); }
+    function currentTitle() {
+        const title = currentSummary()?.title || state.messages.find(row => row.role === 'user')?.content || '新对话';
+        return Array.from(String(title).replace(/\s+/g, ' ').trim()).slice(0, 48).join('') || '新对话';
+    }
+    function updateTitle() {
+        $('conversation-title').textContent = currentTitle();
+        $('conversation-title').title = currentTitle();
+        const count = currentSummary()?.messageCount;
+        $('conversation-subtitle').textContent = count ? count + ' 条消息 · 随时接着聊' : '把计划交给我，把时间留给自己';
+        document.title = (currentTitle() === '新对话' ? '' : currentTitle() + ' · ') + '日常智能管家';
+        const visibleCount = state.messages.filter(row => !row.uiOnly && ['user', 'assistant'].includes(row.role)).length;
+        $('history-notice').hidden = !(Number(count || 0) > visibleCount && !state.pending.has(state.sessionId) && !state.historyLoading);
+    }
+    function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = state.theme;
+        storage.set('ai-date-preview-theme', state.theme);
+        const label = state.theme === 'dark' ? '切换为白色外观' : '切换为黑色外观';
+        $('theme-toggle').title = label;
+        $('theme-toggle').setAttribute('aria-label', label);
+        $('theme-icon').setAttribute('href', state.theme === 'dark' ? '#i-sun' : '#i-moon');
+        document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === state.theme)));
+    }
+    function updateDrawers() {
+        shell.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
+        shell.classList.toggle('history-open', state.historyOpen);
+        shell.classList.toggle('planner-open', state.plannerOpen);
+        $('planner').hidden = !state.plannerOpen;
+        const historyExpanded = mobile() ? state.historyOpen : !state.sidebarCollapsed;
+        $('sidebar-toggle').setAttribute('aria-expanded', String(historyExpanded));
+        const title = historyExpanded ? '收起聊天记录' : '展开聊天记录';
+        $('sidebar-toggle').setAttribute('aria-label', title);
+        $('sidebar-toggle').title = title;
+        $('mobile-menu').setAttribute('aria-expanded', String(state.historyOpen));
+        $('workbench-toggle').setAttribute('aria-expanded', String(state.plannerOpen));
+        $('drawer-scrim').hidden = !(mobile() && state.historyOpen || overlayPlanner() && state.plannerOpen);
+        // 移动抽屉关闭后，不让键盘焦点落入屏幕外的导航。
+        $('history-sidebar').inert = mobile() && !state.historyOpen;
+        $('workspace').inert = mobile() && state.historyOpen || overlayPlanner() && state.plannerOpen;
+        if (overlayPlanner() && state.plannerOpen) $('history-sidebar').inert = true;
+    }
+    function toggleSidebar() {
+        if (mobile()) {
+            state.historyOpen = !state.historyOpen;
+            if (state.historyOpen) state.plannerOpen = false;
+        } else {
+            state.sidebarCollapsed = !state.sidebarCollapsed;
+            storage.set('ai-date-preview-sidebar-collapsed', state.sidebarCollapsed ? '1' : '0');
+        }
+        updateDrawers();
+        if (mobile()) (state.historyOpen ? $('sidebar-toggle') : $('mobile-menu')).focus();
+    }
+    function closeDrawers() {
+        const wasHistory = state.historyOpen;
+        state.historyOpen = false;
+        if (overlayPlanner()) state.plannerOpen = false;
+        updateDrawers();
+        (wasHistory ? $('mobile-menu') : $('workbench-toggle')).focus();
+    }
+    function setRailCollapsed(collapsed) {
+        state.railCollapsed = collapsed;
+        $('utility-rail').classList.toggle('rail-collapsed', collapsed);
+        $('rail-toggle').setAttribute('aria-expanded', String(!collapsed));
+        $('rail-toggle').setAttribute('aria-label', collapsed ? '展开快捷工具' : '收起快捷工具');
+        $('rail-toggle').title = collapsed ? '展开快捷工具' : '收起快捷工具';
+        storage.set('ai-date-preview-rail-collapsed', collapsed ? '1' : '0');
+    }
+    function setPlannerOpen(open, tab = state.currentTab) {
+        state.plannerOpen = open;
+        if (open) state.historyOpen = false;
+        // 小屏幕不会在刷新后自动弹出遮挡聊天的工作台。
+        if (!overlayPlanner()) storage.set('ai-date-preview-planner-open', open ? '1' : '0');
+        updateDrawers();
+        if (open) {
+            switchTab(tab);
+            if (overlayPlanner()) $('planner-close').focus();
+        } else $('workbench-toggle').focus();
+    }
+    function openDialog(id) {
+        const dialog = $(id);
+        if (!dialog.open) dialog.showModal();
+    }
+    function closeDialog(id) { $(id).close(); }
+    function resizeInput() {
+        input.style.height = 'auto';
+        input.style.height = Math.min(180, Math.max(35, input.scrollHeight)) + 'px';
+    }
+    function syncActions() {
+        const busy = state.pending.has(state.sessionId);
+        $('send').disabled = busy || state.historyLoading || state.historyError || !input.value.trim();
+        $('send').title = busy ? '正在等待回复' : state.historyLoading ? '正在加载对话' : '发送消息';
+        $('export-open').disabled = busy || state.historyLoading || state.exporting || !state.messages.some(row => !row.uiOnly && ['user', 'assistant'].includes(row.role));
+        $('composer-note').textContent = busy ? '正在整理回复，你可以先查看其他对话。' : '重要日程，请记得核对日期和时间。';
+    }
+    function scrollToBottom() { $('message-scroll').scrollTop = $('message-scroll').scrollHeight; }
+    function renderMessages(scroll = true) {
+        const busy = state.pending.get(state.sessionId);
+        const visible = state.messages.filter(row => ['user', 'assistant'].includes(row.role));
+        const empty = visible.length === 0 && !busy;
+        $('chat-area').classList.toggle('is-empty', empty);
+        $('empty-state').hidden = !empty;
+        $('message-scroll').hidden = empty;
+        $('suggestions').hidden = !empty;
+        messagesBox.replaceChildren();
+        const rendering = [];
+        visible.forEach(message => {
+            const row = node('article', 'message-row ' + message.role + (message.uiOnly ? ' error' : ''));
+            const meta = node('div', 'message-meta');
+            if (message.role === 'assistant') meta.append(icon('logo'));
+            meta.append(node('span', '', message.role === 'user' ? '我' : '智能管家'));
+            if (message.createdAt) meta.append(node('time', '', shortTime(message.createdAt)));
+            const bubble = node('div', 'message-bubble');
+            if (message.role === 'user' || message.uiOnly) bubble.textContent = message.content || '';
+            row.append(meta, bubble);
+            messagesBox.append(row);
+            if (message.role === 'assistant' && !message.uiOnly) {
+                rendering.push(renderRichReply(bubble, message.content || '').catch(() => { bubble.textContent = message.content || ''; }));
+            }
+        });
+        if (busy) {
+            const row = node('article', 'message-row assistant pending');
+            const meta = node('div', 'message-meta'); meta.append(icon('logo'), node('span', '', '智能管家'));
+            const thinking = node('div', 'thinking');
+            const dots = node('span', 'thinking-dots');
+            for (let i = 0; i < 3; i++) dots.append(node('span'));
+            thinking.append(dots, node('span', '', '正在思考'));
+            row.append(meta, thinking); messagesBox.append(row);
+        }
+        updateTitle(); syncActions();
+        if (scroll) {
+            scrollToBottom();
+            const session = state.sessionId;
+            Promise.allSettled(rendering).then(() => { if (session === state.sessionId) scrollToBottom(); });
+        }
+    }
+    function renderSessions() {
+        const box = $('conversation-list'); box.replaceChildren();
+        const query = $('history-search').value.trim().toLocaleLowerCase();
+        if (state.sessionError) {
+            const error = node('div', 'sidebar-empty', state.sessionError);
+            const retry = node('button', 'text-button', '重新加载'); retry.addEventListener('click', loadSessions);
+            error.append(retry); box.append(error); return;
+        }
+        const rows = state.sessions.filter(row => !query || String(row.title || '').toLocaleLowerCase().includes(query));
+        if (!rows.length) {
+            box.append(node('div', 'sidebar-empty', state.sessionsLoading ? '正在加载对话…' : query ? '没有找到匹配的对话。' : '开始聊聊，你的对话会保存在这里。'));
+            return;
+        }
+        const groups = new Map([['今天', []], ['昨天', []], ['更早', []]]);
+        rows.forEach(row => groups.get(groupDate(row.updatedAt)).push(row));
+        groups.forEach((items, label) => {
+            if (!items.length) return;
+            box.append(node('div', 'conversation-group', label));
+            items.forEach(row => {
+                const button = node('button', 'conversation-item' + (row.sessionId === state.sessionId ? ' active' : ''));
+                button.dataset.sessionId = row.sessionId;
+                button.title = row.title || '未命名对话';
+                if (row.sessionId === state.sessionId) button.setAttribute('aria-current', 'true');
+                button.append(node('span', 'conversation-label', row.title || '未命名对话'), node('span', 'conversation-time', shortTime(row.updatedAt)));
+                button.addEventListener('click', () => selectConversation(row.sessionId));
+                box.append(button);
+            });
+        });
+    }
+    async function loadSessions() {
+        const epoch = ++state.sessionsEpoch;
+        state.sessionsLoading = true;
+        try {
+            const rows = await api('/api/chat/sessions');
+            if (!Array.isArray(rows)) throw new Error('无法读取聊天记录列表。');
+            if (epoch !== state.sessionsEpoch) return;
+            state.sessions = rows; state.sessionError = '';
+        } catch (error) {
+            if (epoch !== state.sessionsEpoch) return;
+            state.sessionError = errorMessage(error);
+        } finally {
+            if (epoch === state.sessionsEpoch) { state.sessionsLoading = false; renderSessions(); updateTitle(); }
+        }
+    }
+    function showHistoryError(message) {
+        $('chat-error-text').textContent = message;
+        $('chat-error').hidden = false;
+    }
+    async function loadHistory({ silent = false } = {}) {
+        const epoch = ++state.historyEpoch;
+        const session = state.sessionId;
+        if (!silent) {
+            state.historyLoading = true; state.historyError = false;
+            $('chat-error').hidden = true; syncActions();
+        }
+        try {
+            const rows = await api('/api/chat/history?sessionId=' + encodeURIComponent(session));
+            if (epoch !== state.historyEpoch || session !== state.sessionId) return;
+            if (!Array.isArray(rows)) throw new Error('无法读取当前会话。');
+            state.messages = rows.filter(row => ['user', 'assistant'].includes(row.role));
+            state.historyError = false; $('chat-error').hidden = true;
+            renderMessages();
+        } catch (error) {
+            if (epoch !== state.historyEpoch || session !== state.sessionId) return;
+            if (!silent) { state.historyError = true; showHistoryError(errorMessage(error)); }
+        } finally {
+            if (epoch === state.historyEpoch && session === state.sessionId) { state.historyLoading = false; updateTitle(); syncActions(); }
+        }
+    }
+    function saveDraft() {
+        // 只暂存当前标签页中尚未发送的草稿，不将聊天正文复制到 localStorage。
+        const key = 'ai-date-preview-draft-' + state.sessionId;
+        if (input.value) storage.set(key, input.value, true); else storage.remove(key, true);
+    }
+    function restoreDraft() { input.value = storage.get('ai-date-preview-draft-' + state.sessionId, '', true); resizeInput(); }
+    async function selectConversation(sessionId) {
+        if (!sessionId) return;
+        if (state.sessionId !== sessionId) {
+            saveDraft();
+            state.sessionId = sessionId;
+            storage.set('ai-date-preview-session-id', sessionId);
+            state.messages = []; state.historyError = false;
+            restoreDraft(); renderMessages(); renderSessions();
+            loadHistory();
+        }
+        state.historyOpen = false; updateDrawers();
+    }
+    function newChat() {
+        saveDraft();
+        ++state.historyEpoch;
+        state.sessionId = makeSessionId();
+        storage.set('ai-date-preview-session-id', state.sessionId);
+        state.messages = []; state.historyLoading = false; state.historyError = false;
+        input.value = ''; resizeInput();
+        $('chat-error').hidden = true;
+        state.historyOpen = false; updateDrawers(); renderMessages(); renderSessions(); input.focus();
+    }
+    async function send(event) {
+        if (event) event.preventDefault();
+        const content = input.value.trim();
+        if (!content || state.pending.has(state.sessionId) || state.historyLoading || state.historyError) return;
+        if (content.length > 8000) { toast('消息不能超过 8000 个字符。'); return; }
+        const session = state.sessionId;
+        const pending = { content, createdAt: new Date().toISOString() };
+        state.pending.set(session, pending);
+        // 使发送前仍在等待的历史加载失效，避免覆盖乐观显示的用户消息。
+        ++state.historyEpoch;
+        state.messages.push({ role: 'user', content, createdAt: pending.createdAt });
+        input.value = ''; saveDraft(); resizeInput();
+        renderMessages(); input.focus();
+        let reply;
+        try {
+            reply = await api('/api/chat', jsonOptions('POST', { sessionId: session, message: content }));
+            if (state.sessionId === session) {
+                state.messages.push({ role: 'assistant', content: reply?.reply || '助手没有返回文字内容。', createdAt: new Date().toISOString() });
+            }
+        } catch (error) {
+            if (state.sessionId === session) {
+                state.messages.push({ role: 'assistant', content: '发送未完成：' + errorMessage(error) + '\n你可以检查连接后重新发送。', uiOnly: true });
+                if (!input.value) { input.value = content; saveDraft(); resizeInput(); }
+            } else {
+                const key = 'ai-date-preview-draft-' + session;
+                if (!storage.get(key, '', true)) storage.set(key, content, true);
+                toast('另一段对话发送未完成，已保留草稿，可切回后重试。');
+            }
+        } finally {
+            state.pending.delete(session);
+            if (state.sessionId === session) {
+                renderMessages();
+                if (reply) loadHistory({ silent: true });
+            }
+            loadSessions();
+            if (state.plannerOpen) loadList();
+        }
+    }
+    function fillPrompt(text) {
+        input.value = text; saveDraft(); resizeInput(); syncActions();
+        if ($('help-dialog').open) closeDialog('help-dialog');
+        input.focus();
+    }
+
+    function switchTab(tab) {
+        state.currentTab = tab === 'course' ? 'course' : 'todo';
+        storage.set('ai-date-preview-planner-tab', state.currentTab);
+        ['todo', 'course'].forEach(name => {
+            const active = name === state.currentTab;
+            $('tab-' + name).classList.toggle('active', active);
+            $('tab-' + name).setAttribute('aria-selected', String(active));
+            $('tab-' + name).tabIndex = active ? 0 : -1;
+        });
+        $('list').setAttribute('aria-labelledby', 'tab-' + state.currentTab);
+        loadList();
+    }
+    function actionButton(action, id, label, glyph, className = '') {
+        const button = node('button', className);
+        button.type = 'button'; button.dataset.action = action; button.dataset.id = String(id);
+        button.setAttribute('aria-label', label); button.title = label;
+        if (glyph) button.append(icon(glyph));
+        if (action !== 'delete') button.append(node('span', '', label));
+        return button;
+    }
+    function renderList() {
+        const box = $('list'); box.replaceChildren();
+        const course = state.currentTab === 'course';
+        const rows = state.listRows;
+        $('list-summary').textContent = course ? rows.length + ' 节课程' : rows.filter(row => row.status !== 1).length + ' 项未完成 · 共 ' + rows.length + ' 项';
+        if (!rows.length) {
+            const empty = node('div', 'empty');
+            empty.append(icon(course ? 'calendar' : 'todo'), node('div', '', course ? '还没有课程安排' : '暂时没有待办事项'), node('div', '', course ? '添加课程后，会在这里显示。' : '试试在聊天中记下接下来要做的事。'));
+            box.append(empty); return;
+        }
+        rows.forEach(row => {
+            const item = node('article', 'item' + (!course && row.status === 1 ? ' done' : ''));
+            const top = node('div', 'item-top');
+            top.append(node('h3', 'title', course ? row.courseName : row.title));
+            if (!course && row.status !== 1) top.append(node('span', 'priority' + (row.priority === 1 ? ' high' : ''), ({1:'高优先级',2:'中优先级',3:'低优先级'})[row.priority] || '待办'));
+            item.append(top);
+            if (course) {
+                const time = [WEEK[row.dayOfWeek] || '', row.startTime || '', '–', row.endTime || ''].join(' ');
+                item.append(node('div', 'meta', time));
+                const details = [row.location, row.teacher, row.weeks].filter(Boolean).join(' · ');
+                if (details) item.append(node('div', 'item-description', details));
+            } else {
+                item.append(node('div', 'meta', row.dueTime ? formatDateTime(row.dueTime) + ' 截止' : '未设置截止时间'));
+                if (row.tags) item.append(node('div', 'item-description', row.tags));
+                if (row.content) item.append(node('div', 'item-description', row.content));
+            }
+            const actions = node('div', 'item-actions');
+            actions.append(actionButton('edit', row.id, '编辑', 'edit'));
+            if (!course && row.status !== 1) actions.append(actionButton('complete', row.id, '标记完成', 'check'));
+            actions.append(actionButton('delete', row.id, course ? '删除课程' : '删除待办', 'trash', 'delete-item'));
+            item.append(actions); box.append(item);
+        });
+    }
+    async function loadList() {
+        const epoch = ++state.listEpoch;
+        const tab = state.currentTab;
+        $('list-summary').textContent = '正在加载…';
+        $('list-refresh').disabled = true;
+        try {
+            const rows = await api(tab === 'course' ? '/api/courses' : '/api/todos');
+            if (epoch !== state.listEpoch || tab !== state.currentTab) return;
+            if (!Array.isArray(rows)) throw new Error('无法读取日程数据。');
+            state.listRows = rows; state.listError = false; renderList();
+        } catch (error) {
+            if (epoch !== state.listEpoch || tab !== state.currentTab) return;
+            state.listError = true; state.listRows = [];
+            $('list-summary').textContent = '加载未完成';
+            const empty = node('div', 'empty', errorMessage(error));
+            const retry = node('button', 'text-button', '重新加载'); retry.addEventListener('click', loadList);
+            empty.append(node('br'), retry); $('list').replaceChildren(empty);
+        } finally {
+            if (epoch === state.listEpoch) $('list-refresh').disabled = false;
+        }
+    }
+    function editField(name, label, value, type = 'text', full = false, config = {}) {
+        const wrap = node('div', 'edit-field' + (full ? ' full' : ''));
+        const fieldLabel = node('label', '', label); fieldLabel.htmlFor = 'edit-field-' + name;
+        const field = document.createElement(type === 'select' ? 'select' : 'input');
+        field.id = 'edit-field-' + name; field.name = name;
+        if (type === 'select') {
+            config.options.forEach(([optionValue, optionLabel]) => {
+                const option = node('option', '', optionLabel); option.value = optionValue; field.append(option);
+            });
+        } else field.type = type;
+        field.value = value ?? '';
+        if (config.required) field.required = true;
+        if (config.maxLength) field.maxLength = config.maxLength;
+        if (type === 'datetime-local') field.step = '1';
+        wrap.append(fieldLabel, field); return wrap;
+    }
+    function openEditor(row, tab) {
+        state.edit = { row: { ...row }, tab };
+        $('edit-title').textContent = tab === 'course' ? '编辑课程' : '编辑待办';
+        const fields = $('edit-fields'); fields.replaceChildren();
+        if (tab === 'course') {
+            fields.append(
+                editField('courseName', '课程名称', row.courseName, 'text', true, {required:true, maxLength:128}),
+                editField('dayOfWeek', '星期', row.dayOfWeek, 'select', true, {options: WEEK.slice(1).map((day, i) => [i+1,day])}),
+                editField('startTime', '开始时间', row.startTime, 'time', false, {required:true}),
+                editField('endTime', '结束时间', row.endTime, 'time', false, {required:true}),
+                editField('location', '上课地点', row.location, 'text', false, {maxLength:128}),
+                editField('teacher', '任课教师', row.teacher, 'text', false, {maxLength:64}),
+                editField('weeks', '教学周（例如：1-16周）', row.weeks, 'text', true, {maxLength:64})
+            );
+        } else {
+            fields.append(
+                editField('title', '待办标题', row.title, 'text', true, {required:true, maxLength:255}),
+                editField('dueTime', row.dueTime ? '截止时间' : '截止时间（可留空）', row.dueTime ? String(row.dueTime).replace(' ', 'T').slice(0,19) : '', 'datetime-local', true, {required: Boolean(row.dueTime)}),
+                editField('priority', '优先级', row.priority ?? 2, 'select', false, {options:[[1,'高'],[2,'中'],[3,'低']]}),
+                editField('tags', '标签（用逗号分隔）', row.tags, 'text', false, {maxLength:128}),
+                editField('content', '详细内容', row.content, 'text', true)
+            );
+        }
+        openDialog('edit-dialog');
+    }
+    async function saveEditor(event) {
+        event.preventDefault();
+        if (!state.edit || state.mutationPending) return;
+        const { row, tab } = state.edit;
+        const form = new FormData($('edit-form'));
+        const value = name => String(form.get(name) || '').trim();
+        let body;
+        if (tab === 'course') {
+            body = { courseName: value('courseName'), dayOfWeek: Number(value('dayOfWeek')), startTime: value('startTime'), endTime: value('endTime'), location: value('location'), teacher: value('teacher'), weeks: value('weeks') };
+            if (!body.courseName) { toast('请填写课程名称。'); return; }
+            if (body.startTime >= body.endTime) { toast('结束时间需要晚于开始时间。'); return; }
+        } else {
+            const due = value('dueTime');
+            // 原后端 updateById 忽略 null 字段；不把未保存的清空操作误报为成功。
+            if (row.dueTime && !due) { toast('已设置的截止时间暂不支持清空，请选择新的时间。'); return; }
+            body = { title: value('title'), dueTime: due ? (due.length === 16 ? due + ':00' : due) : null, priority: Number(value('priority')), content: value('content'), tags: value('tags') };
+            if (!body.title) { toast('请填写待办标题。'); return; }
+        }
+        state.mutationPending = true; $('edit-save').disabled = true;
+        try {
+            await api((tab === 'course' ? '/api/courses/' : '/api/todos/') + encodeURIComponent(row.id), jsonOptions('PUT', body));
+            closeDialog('edit-dialog'); toast('修改已保存。'); await loadList();
+        } catch (error) { toast(errorMessage(error)); }
+        finally { state.mutationPending = false; $('edit-save').disabled = false; }
+    }
+    async function handleListAction(event) {
+        const button = event.target.closest('button[data-action]');
+        if (!button || state.mutationPending) return;
+        const { action, id } = button.dataset;
+        const row = state.listRows.find(item => String(item.id) === id);
+        if (!row) return;
+        const tab = state.currentTab;
+        if (action === 'edit') { openEditor(row, tab); return; }
+        if (action === 'delete' && !window.confirm('确定删除「' + (tab === 'course' ? row.courseName : row.title) + '」吗？')) return;
+        state.mutationPending = true; button.disabled = true;
+        try {
+            if (action === 'complete') await api('/api/todos/' + encodeURIComponent(id) + '/status?status=1', { method: 'PUT' });
+            else if (action === 'delete') await api((tab === 'course' ? '/api/courses/' : '/api/todos/') + encodeURIComponent(id), { method:'DELETE' });
+            toast(action === 'complete' ? '已标记完成。' : '记录已删除。'); await loadList();
+        } catch (error) { toast(errorMessage(error)); }
+        finally { state.mutationPending = false; button.disabled = false; }
+    }
+
+    function buildExport(rows, format, title, exportedAt) {
+        const header = format === 'md' ? '# ' : '';
+        const lines = [header + title, '', '导出时间：' + formatDateTime(exportedAt), '应用：日常智能管家', ''];
+        rows.forEach(message => {
+            const label = message.role === 'user' ? '我' : '智能管家';
+            const when = message.createdAt ? ' · ' + formatDateTime(message.createdAt) : '';
+            lines.push(format === 'md' ? '## ' + label + when : '【' + label + '】' + when, '', message.content ?? '', '', '---', '');
+        });
+        return lines.join('\n');
+    }
+    async function exportConversation(format) {
+        if (state.exporting || state.pending.has(state.sessionId)) return;
+        const session = state.sessionId;
+        const title = currentTitle();
+        state.exporting = true; syncActions();
+        const cards = document.querySelectorAll('[data-export]'); cards.forEach(button => { button.disabled = true; });
+        $('export-status').textContent = '正在读取完整对话…';
+        try {
+            const result = await api('/api/chat/export?sessionId=' + encodeURIComponent(session));
+            if (!Array.isArray(result)) throw new Error('无法读取可导出的消息。');
+            const rows = result.filter(row => ['user', 'assistant'].includes(row.role));
+            if (!rows.length) throw new Error('这段对话还没有已保存的消息。');
+            const time = new Date();
+            const content = buildExport(rows, format, title, time.toISOString());
+            const blob = new Blob(['\uFEFF', content], { type: format === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            const date = [time.getFullYear(), String(time.getMonth()+1).padStart(2,'0'), String(time.getDate()).padStart(2,'0')].join('-');
+            const name = Array.from(title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')).slice(0, 40).join('').replace(/[. ]+$/g, '') || '对话';
+            anchor.href = url; anchor.download = name + '-' + date + '.' + format;
+            document.body.append(anchor); anchor.click(); anchor.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            closeDialog('export-dialog'); toast('已导出 ' + rows.length + ' 条消息。');
+        } catch (error) { $('export-status').textContent = errorMessage(error); }
+        finally { state.exporting = false; cards.forEach(button => { button.disabled = false; }); syncActions(); }
+    }
+    function updateNotificationButton() {
+        const enabled = storage.get('ai-date-preview-notifications') === 'enabled';
+        const allowed = 'Notification' in window && Notification.permission === 'granted';
+        $('notify-enable').textContent = enabled && allowed ? '关闭浏览器提醒' : '开启浏览器提醒';
+    }
+    async function toggleNotifications() {
+        if (!('Notification' in window)) { toast('当前浏览器不支持系统通知。'); return; }
+        if (storage.get('ai-date-preview-notifications') === 'enabled' && Notification.permission === 'granted') {
+            storage.remove('ai-date-preview-notifications'); updateNotificationButton(); toast('已关闭此浏览器上的提醒。'); return;
+        }
+        try {
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                storage.set('ai-date-preview-notifications', 'enabled'); updateNotificationButton();
+                toast('提醒已开启，请保持网页打开。'); checkDueNotifications();
+            } else toast('未获得通知权限，可在浏览器设置中允许通知。');
+        } catch (_) { toast('通知权限请求失败，请检查浏览器设置。'); }
+    }
+    async function checkDueNotifications() {
+        if (storage.get('ai-date-preview-notifications') !== 'enabled' || !('Notification' in window) || Notification.permission !== 'granted') return;
+        try {
+            const rows = await api('/api/todos');
+            if (!Array.isArray(rows)) return;
+            const now = Date.now();
+            rows.filter(row => row.status === 0 && row.dueTime).forEach(row => {
+                const due = new Date(row.dueTime).getTime();
+                const key = 'ai-date-preview-notified-' + row.id + '-' + row.dueTime;
+                if (due >= now && due - now <= 30 * 60 * 1000 && !storage.get(key)) {
+                    new Notification('待办即将到期', { body: row.title + ' · ' + formatDateTime(row.dueTime) });
+                    storage.set(key, '1');
+                }
+            });
+        } catch (_) { /* 后台检查失败不打断当前对话，下个周期再检查。 */ }
+    }
+    async function saveToken(event) {
+        event.preventDefault();
+        const value = $('api-token-input').value.trim();
+        if (value) storage.set('ai-date-preview-api-token', value, true); else storage.remove('ai-date-preview-api-token', true);
+        closeDialog('settings-dialog'); toast('访问密钥设置已保存。');
+        loadSessions(); loadHistory(); if (state.plannerOpen) loadList();
+    }
+
+    $('composer-form').addEventListener('submit', send);
+    input.addEventListener('input', () => { resizeInput(); syncActions(); saveDraft(); });
+    input.addEventListener('keydown', event => {
+        // 中文输入法确认候选字的 Enter 不触发发送。
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); send(); }
+    });
+    $('new-chat').addEventListener('click', newChat);
+    $('sidebar-toggle').addEventListener('click', toggleSidebar);
+    $('mobile-menu').addEventListener('click', toggleSidebar);
+    $('drawer-scrim').addEventListener('click', closeDrawers);
+    $('rail-toggle').addEventListener('click', () => setRailCollapsed(!state.railCollapsed));
+    $('theme-toggle').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    $('workbench-toggle').addEventListener('click', () => setPlannerOpen(!state.plannerOpen));
+    $('planner-close').addEventListener('click', () => setPlannerOpen(false));
+    document.querySelectorAll('[data-open-tab]').forEach(button => button.addEventListener('click', () => setPlannerOpen(true, button.dataset.openTab)));
+    document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => switchTab(button.dataset.tab)));
+    document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault(); switchTab(state.currentTab === 'todo' ? 'course' : 'todo'); $('tab-' + state.currentTab).focus();
+        }
+    }));
+    $('search-toggle').addEventListener('click', () => {
+        const box = $('history-search-wrap'); box.hidden = !box.hidden;
+        $('search-toggle').setAttribute('aria-expanded', String(!box.hidden));
+        if (!box.hidden) $('history-search').focus();
+        else { $('history-search').value = ''; renderSessions(); }
+    });
+    $('history-search').addEventListener('input', renderSessions);
+    $('history-retry').addEventListener('click', () => loadHistory());
+    $('list-refresh').addEventListener('click', loadList);
+    $('list').addEventListener('click', handleListAction);
+    $('edit-form').addEventListener('submit', saveEditor);
+    $('export-open').addEventListener('click', () => { $('export-status').textContent = '只导出当前会话，不包含工具调用日志。'; openDialog('export-dialog'); });
+    $('help-open').addEventListener('click', () => openDialog('help-dialog'));
+    $('settings-open').addEventListener('click', () => {
+        $('api-token-input').value = storage.get('ai-date-preview-api-token', '', true);
+        updateNotificationButton(); openDialog('settings-dialog');
+    });
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => applyTheme(button.dataset.themeChoice)));
+    document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => closeDialog(button.dataset.closeDialog)));
+    document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => fillPrompt(button.dataset.prompt)));
+    document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => exportConversation(button.dataset.export)));
+    document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => {
+        const rect = dialog.getBoundingClientRect();
+        if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+    }));
+    $('notify-enable').addEventListener('click', toggleNotifications);
+    $('token-form').addEventListener('submit', saveToken);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !document.querySelector('dialog[open]') && (state.historyOpen || overlayPlanner() && state.plannerOpen)) closeDrawers();
+        // 抽屉打开时保持键盘焦点在可见区域；Esc 可返回聊天。
+        if (event.key === 'Tab' && !document.querySelector('dialog[open]')) {
+            const drawer = mobile() && state.historyOpen ? $('history-sidebar') : overlayPlanner() && state.plannerOpen ? $('planner') : null;
+            if (drawer) {
+                const items = [...drawer.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])')].filter(element => element.getClientRects().length && element.tabIndex >= 0);
+                const first = items[0], last = items[items.length - 1];
+                if (items.length && event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                else if (items.length && !event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+        }
+    });
+    window.addEventListener('resize', () => { if (!mobile()) state.historyOpen = false; updateDrawers(); resizeInput(); });
+    window.addEventListener('storage', event => { if (event.key === 'ai-date-preview-theme') applyTheme(event.newValue); });
+    window.addEventListener('beforeunload', saveDraft);
+
+    applyTheme(state.theme); setRailCollapsed(state.railCollapsed);
+    if (overlayPlanner()) state.plannerOpen = false;
+    updateDrawers(); restoreDraft(); renderMessages(); renderSessions();
+    loadHistory(); loadSessions();
+    if (state.plannerOpen) switchTab(state.currentTab);
+    checkDueNotifications();
+    window.setInterval(checkDueNotifications, 5 * 60 * 1000);
+})();
+
+</script>
+</body>
+</html>

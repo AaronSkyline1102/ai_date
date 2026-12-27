@@ -1,0 +1,15 @@
+{
+  "name": "ai-date-frontend-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional DOM behavior tests; no effect on the Spring Boot runtime",
+  "scripts": {
+    "test": "node renderer-test.cjs && node app-test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.0.1"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
+}

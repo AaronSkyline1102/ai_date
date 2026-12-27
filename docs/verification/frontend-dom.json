@@ -1,0 +1,49 @@
+{
+  "environment": "jsdom 31.0.1; DOM and mocked API behavior, not real browser layout",
+  "reports": [
+    {
+      "name": "empty state -> send -> persistent session -> new chat -> restore -> refresh",
+      "result": "PASS"
+    },
+    {
+      "name": "pending answer is isolated when switching conversations",
+      "result": "PASS"
+    },
+    {
+      "name": "background send failure restores the original session draft",
+      "result": "PASS"
+    },
+    {
+      "name": "out-of-order history responses cannot overwrite selected session",
+      "result": "PASS"
+    },
+    {
+      "name": "TXT/Markdown export requests full history >200, retains source and excludes tools",
+      "result": "PASS"
+    },
+    {
+      "name": "empty export reports error and creates no misleading download",
+      "result": "PASS"
+    },
+    {
+      "name": "theme and collapsed panels persist across reload; cross-tab theme event applies",
+      "result": "PASS"
+    },
+    {
+      "name": "mobile history/planner drawers update inert, scrim and aria state",
+      "result": "PASS"
+    },
+    {
+      "name": "untrusted history, title, todo, course and AI HTML cannot create executable DOM",
+      "result": "PASS"
+    },
+    {
+      "name": "IME Enter and Shift+Enter do not submit; ordinary Enter submits once",
+      "result": "PASS"
+    },
+    {
+      "name": "history failure prevents sending, retry recovers; auth errors are understandable",
+      "result": "PASS"
+    }
+  ]
+}

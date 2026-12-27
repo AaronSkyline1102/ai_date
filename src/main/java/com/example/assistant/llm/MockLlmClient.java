@@ -27,6 +27,9 @@ public class MockLlmClient implements LlmClient {
         // 没有给工具清单，说明调用方（比如今日简报）只要一段文字，不需要工具决策
         if (tools == null || tools.isEmpty()) {
             Map<String, Object> tail = messages.get(messages.size() - 1);
+            if (String.valueOf(tail.get("content")).startsWith("【附件：")) {
+                return textMessage("【本地模拟模式】已收到文本附件。请配置真实模型后进行文档分析。");
+            }
             return textMessage("【本地模拟模式】以下是原始数据，配置真实模型后会被整理成通顺的一段话：\n\n"
                     + tail.getOrDefault("content", ""));
         }

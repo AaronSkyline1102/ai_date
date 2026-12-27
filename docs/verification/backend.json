@@ -1,0 +1,22 @@
+{
+  "runtime": "Java 21",
+  "compiler": "source 17 / target 17; sandbox JDK lacks ct.sym; pom.xml unchanged",
+  "suites": [
+    {
+      "name": "com.example.assistant.common.DateUtilsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.043"
+    },
+    {
+      "name": "com.example.assistant.controller.ChatHistoryIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.612"
+    }
+  ]
+}

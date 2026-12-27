@@ -1,0 +1,35 @@
+{
+  "backend": "Spring Boot 3.2.5, disposable H2 memory DB; actual controllers/services/mappers; llm.mock=true",
+  "browser": "158.0.8127.0",
+  "results": [
+    {
+      "name": "real Spring Boot server starts with disposable H2 database and MockLlmClient",
+      "result": "PASS"
+    },
+    {
+      "name": "browser chat reaches real controller, tool lookup, message writes and session summary",
+      "result": "PASS"
+    },
+    {
+      "name": "refresh and sidebar switch restore database history",
+      "result": "PASS"
+    },
+    {
+      "name": "TXT download uses complete real database conversation and excludes tool logs",
+      "result": "PASS"
+    },
+    {
+      "name": "real workbench endpoints render seeded todos and all 20 courses",
+      "result": "PASS"
+    },
+    {
+      "name": "existing todo edit, completion and deletion work through new dialog with real database",
+      "result": "PASS"
+    },
+    {
+      "name": "no frontend exceptions in real browser and Spring Boot integration",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

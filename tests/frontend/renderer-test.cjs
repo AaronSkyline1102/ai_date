@@ -1,0 +1,26 @@
+'use strict';
+const {JSDOM}=require('jsdom');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+(async()=>{
+ const dom=new JSDOM('<!doctype html><div id="reply"></div>',{runScripts:'outside-only',url:'http://localhost:8080'});
+ const w=dom.window;const reply=w.document.getElementById('reply');
+ w.eval(fs.readFileSync(__dirname + '/../../src/main/resources/static/reply-renderer.js','utf8') + '\nwindow.renderRichReply = renderRichReply;');
+ await w.renderRichReply(reply,'# 标题\n- 项目一\n1. 项目二\n\n**加粗** 和 `inline`\n```java\nSystem.out.println("hello");\n```\n| 名称 | 时间 |\n| --- | --- |\n| 学习 | 08:30 |');
+ assert.equal(reply.querySelectorAll('.reply-heading').length,1);
+ assert.equal(reply.querySelectorAll('.reply-list-item').length,2);
+ assert.equal(reply.querySelectorAll('pre').length,1);
+ assert.equal(reply.querySelectorAll('table tbody tr').length,1);
+ assert.equal(reply.querySelector('.reply-time').textContent,'08:30');
+ await w.renderRichReply(reply,'<script>window.hacked=true</script>\n<img src=x onerror="window.hacked=true">\n**<svg onload=alert(1)>**\n| a | b |\n| --- | --- |\n| <a href="javascript:alert(1)">click</a> | safe |\n```html\n<img onerror=alert(1)>\n```');
+ assert.equal(w.hacked,undefined);
+ assert.equal(reply.querySelectorAll('script,img,svg,a').length,0);
+ assert.match(reply.textContent,/<img src=x/);
+ await w.renderRichReply(reply,'公式：\\(\\frac{1}{2}\\)\n\\[\\frac{a}{b}\\]');
+ assert.match(reply.textContent,/\(1\)\/\(2\)/);
+ assert.match(reply.textContent,/\(a\)\/\(b\)/);
+ console.log('PASS rich rendering headings/lists/code/table/time');
+ console.log('PASS XSS payload treated as literal text, no executable DOM nodes');
+ console.log('PASS math fallback remains readable without CDN');
+ dom.window.close();
+})().catch(e=>{console.error(e);process.exitCode=1;});

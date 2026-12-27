@@ -1,0 +1,51 @@
+{
+  "browser": "158.0.8127.0",
+  "server": "local static assets with simulated API; Spring backend not exercised",
+  "results": [
+    {
+      "name": "desktop empty state, no overflow, safe when MathJax CDN unavailable",
+      "result": "PASS"
+    },
+    {
+      "name": "theme persists in real browser after reload",
+      "result": "PASS"
+    },
+    {
+      "name": "todo workbench renders in light theme",
+      "result": "PASS"
+    },
+    {
+      "name": "send, persistent history title, rich reply table, planner coexist",
+      "result": "PASS"
+    },
+    {
+      "name": "real browser Markdown file download contains raw complete conversation",
+      "result": "PASS"
+    },
+    {
+      "name": "sidebar collapsed state and messages restore after reload",
+      "result": "PASS"
+    },
+    {
+      "name": "mobile drawers, scrim, inert and visible close controls",
+      "result": "PASS"
+    },
+    {
+      "name": "mobile messages do not overlap toolbar; closed sidebar casts no shadow",
+      "result": "PASS"
+    },
+    {
+      "name": "mobile chat and export dialog fit 390px viewport without horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "name": "standalone offline HTML: history/new chat/theme/planner/TXT download work with zero HTTP requests",
+      "result": "PASS"
+    },
+    {
+      "name": "no page JavaScript exceptions in desktop and mobile flows",
+      "result": "PASS"
+    }
+  ],
+  "errors": []
+}

@@ -39,3 +39,11 @@ build/
 data/
 .idea/
 *.log
+
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.mv.db
+*.trace.db
