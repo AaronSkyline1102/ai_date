@@ -195,6 +195,28 @@ async function test(name,fn){try{await fn();reports.push({name,result:'PASS'});c
    assert.equal(a.$('attachment').hidden,true); noErrors(a);
   }finally{a.close();}
  });
+ await test('file card downloads one reply with token and the picker preserves drafts',async()=>{
+  const row={...msg('assistant','# 复习计划',77),toolName:'file:docx'};
+  const a=createApp({storage:{'ai-date-session-id':'A'},histories:{A:[row]},route:async(url,opts)=>{
+   if(url.pathname==='/api/chat/download')return new Response('data',{headers:{'content-disposition':'attachment; filename=reply.docx'}});
+  }});
+  try{
+   await settle();
+   a.w.sessionStorage.setItem('ai-date-api-token','sample');
+   const link=a.w.document.querySelector('.file-link');
+   assert.ok(link.href.includes('messageId=77'));
+   link.dispatchEvent(new a.w.MouseEvent('click',{bubbles:true,cancelable:true}));
+   await waitFor(()=>a.downloads.length===1);
+   assert.match(a.downloads[0].filename,/复习计划.docx$/);
+   const req=a.requests.find(r=>r.url.pathname==='/api/chat/download');
+   assert.equal(req.config.headers['X-API-Token'],'sample');
+   assert.ok(!req.url.href.includes('sample'));
+   a.input('学习安排'); a.click('generate');
+   a.w.document.querySelector('[data-export="pptx"]').click();
+   assert.equal(a.$('input').value,'请生成 PPT 文件：学习安排');
+   noErrors(a);
+  }finally{a.close();}
+ });
  fs.writeFileSync(__dirname + '/results.json',JSON.stringify({environment:'jsdom 31.0.1; DOM and mocked API behavior, not real browser layout',reports},null,2));
  const failed=reports.filter(x=>x.result==='FAIL');console.log(`\n${reports.length-failed.length}/${reports.length} scenarios passed`);if(failed.length)process.exitCode=1;
 })();

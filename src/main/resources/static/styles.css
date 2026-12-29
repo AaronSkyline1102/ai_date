@@ -143,3 +143,28 @@ body{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 .composer textarea{max-height:70px}
 .composer-wrap{max-height:65dvh;overflow:auto}
 }
+
+#generate,.save-reply,.file-link{display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:13px;padding:8px 11px;color:var(--accent);background:var(--tint);text-decoration:none}
+#generate .icon,.file-link .icon{width:17px;height:17px}
+.file-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+.save-reply{color:var(--muted);background:none;font-size:12px}
+.save-reply:hover,#generate:hover,.file-link:hover{background:var(--selected)}
+.file-link[aria-busy=true]{opacity:.6;cursor:progress}
+#export-dialog{width:min(550px,calc(100vw - 24px))}
+.format-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:18px}
+.format-list .format-card{gap:10px;padding:12px}
+.format-card .card-arrow{display:none}
+.format-icon{font-weight:700;font-size:13px}
+.format-icon.sheet{background:#ddf6ed;color:#18694a}
+.format-icon.slides{background:#ffebde;color:#ae451a}
+#export-status{grid-column:1/-1}
+@media(max-width:1050px){.composer-hint{display:none}}
+@media(max-width:490px){
+.composer-actions{gap:3px}
+#attach,#generate,#remember{padding:7px 6px;font-size:12px;gap:4px}
+.format-list{padding:12px;gap:7px}
+.format-list .format-card{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}
+.format-card strong{font-size:14px}
+.format-card small{font-size:10px}
+}
+@media(max-width:365px){#attach .icon,#generate .icon,#remember .icon{display:none}}

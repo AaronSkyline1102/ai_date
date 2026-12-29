@@ -142,6 +142,72 @@ class ChatHistoryIntegrationTest {
         }
     }
 
+    @Test
+    void fileRequestProducesDownloadableReplyAndRespectsSession() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/chat")
+                .contentType("application/json")
+                .content("{\"sessionId\":\"docs\",\"message\":\"帮我生成一份Word文档：周一复习\"}"))
+                .andExpect(jsonPath("$.data.toolName", is("local-file:docx")))
+                .andExpect(jsonPath("$.data.id").isNumber());
+        var id = memory.exportHistory("docs").get(1).getId();
+        var request = get("/api/chat/download").param("format","docx").param("sessionId","docs")
+                .param("messageId",id.toString());
+        byte[] bytes = mvc.perform(request).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Content-Disposition",org.hamcrest.Matchers.containsString("attachment")))
+                .andReturn().getResponse().getContentAsByteArray();
+        verifyDocument("周计划.docx",bytes,"周一复习");
+        mvc.perform(get("/api/chat/download").param("format","txt").param("sessionId","other")
+                .param("messageId",id.toString())).andExpect(jsonPath("$.code",is(500)));
+        memory.clear("docs");
+        mvc.perform(request).andExpect(jsonPath("$.code",is(500)));
+    }
+
+    @Test
+    void fullTranscriptExportsWithoutToolLogs() throws Exception {
+        memory.save("logs","user","question",null);
+        memory.save("logs","tool","private log","sample");
+        memory.save("logs","assistant","answer",null);
+        for (String format : java.util.List.of("txt","md","docx","pptx","xlsx")) {
+            byte[] bytes = mvc.perform(get("/api/chat/download").param("sessionId","logs").param("format",format))
+                    .andReturn().getResponse().getContentAsByteArray();
+            String text;
+            if (format.equals("txt") || format.equals("md")) {
+                text = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+            } else {
+                try (var reader = org.apache.poi.extractor.ExtractorFactory.createExtractor(new java.io.ByteArrayInputStream(bytes))) {
+                    text = reader.getText();
+                }
+            }
+            org.junit.jupiter.api.Assertions.assertTrue(text.contains("question") && text.contains("answer") && !text.contains("private log"));
+        }
+    }
+
+    @Test
+    void chinesePdfIsReadableAndPaginated() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(new java.io.File(
+                System.getenv().getOrDefault("APP_PDF_FONT","C:/Windows/Fonts/simhei.ttf")).isFile());
+        memory.save("pdf","assistant","复习计划\n".repeat(50),null);
+        byte[] bytes = mvc.perform(get("/api/chat/download").param("sessionId","pdf").param("format","pdf"))
+                .andReturn().getResponse().getContentAsByteArray();
+        try (var doc = org.apache.pdfbox.Loader.loadPDF(bytes)) {
+            org.junit.jupiter.api.Assertions.assertTrue(doc.getNumberOfPages()>1);
+            org.junit.jupiter.api.Assertions.assertTrue(new org.apache.pdfbox.text.PDFTextStripper().getText(doc).contains("复习计划"));
+        }
+    }
+
+    @Test
+    void generatedSpreadsheetUsesCellsNotFormulas() throws Exception {
+        var id = memory.save("table","assistant","| 日期 | 任务 |\n|---|---|\n|周一|=1+1|","file:xlsx");
+        var bytes = mvc.perform(get("/api/chat/download").param("sessionId","table").param("format","xlsx")
+                .param("messageId",id.toString())).andReturn().getResponse().getContentAsByteArray();
+        try (var book = new org.apache.poi.xssf.usermodel.XSSFWorkbook(new java.io.ByteArrayInputStream(bytes))) {
+            var sheet = book.getSheetAt(0);
+            org.junit.jupiter.api.Assertions.assertEquals(2,sheet.getPhysicalNumberOfRows());
+            org.junit.jupiter.api.Assertions.assertEquals("=1+1",sheet.getRow(1).getCell(1).getStringCellValue());
+        }
+    }
+
     @BeforeEach
     void clearMessages() {
         mapper.delete(null);

@@ -26,7 +26,7 @@ public class MemoryService {
         this.mapper = mapper;
     }
 
-    public void save(String sessionId, String role, String content, String toolName) {
+    public Long save(String sessionId, String role, String content, String toolName) {
         ChatMessageEntity e = new ChatMessageEntity();
         e.setSessionId(sessionId);
         e.setRole(role);
@@ -34,6 +34,15 @@ public class MemoryService {
         e.setToolName(toolName);
         e.setCreatedAt(LocalDateTime.now());
         mapper.insert(e);
+        return e.getId();
+    }
+
+    public ChatMessageEntity reply(String sessionId, long id) {
+        ChatMessageEntity row = mapper.selectById(id);
+        if (row == null || !sessionId.equals(row.getSessionId()) || !"assistant".equals(row.getRole())) {
+            throw new IllegalArgumentException("回复不存在或已删除。");
+        }
+        return row;
     }
 
     /**

@@ -1,6 +1,6 @@
 package com.example.assistant.dto;
 
-import lombok.AllArgsConstructor;
+
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -12,10 +12,17 @@ import java.util.List;
  */
 
 @Data
-@AllArgsConstructor
+
 public class ChatResponse {
 
     private String reply;
+    private Long id;
+    private String toolName;
+
+    public ChatResponse(String reply, List<String> trace) {
+        this.reply = reply;
+        this.trace = trace;
+    }
 
     @JsonIgnore
     private List<String> trace;

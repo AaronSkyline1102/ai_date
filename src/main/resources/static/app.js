@@ -235,6 +235,7 @@
         const parsing = reading.has(state.sessionId);
         $('attach').disabled = busy || parsing;
         $('attach-label').textContent = parsing ? '正在解析…' : '添加文件';
+        $('generate').disabled = busy || parsing;
         $('remember').disabled = busy || !!file;
         $('send').disabled = busy || parsing || deleting.has(state.sessionId) || state.historyLoading || state.historyError || (!input.value.trim() && !file);
         $('send').title = busy ? '正在等待回复' : state.historyLoading ? '正在加载对话' : '发送消息';
@@ -273,6 +274,7 @@
             row.append(meta, bubble);
             messagesBox.append(row);
             if (message.role === 'assistant' && !message.uiOnly) {
+                if (message.id && message.content) addDownloadActions(row, message);
                 rendering.push(renderRichReply(bubble, message.content || '').catch(() => { bubble.textContent = message.content || ''; }));
             }
         });
@@ -444,7 +446,7 @@
         try {
             reply = await api('/api/chat', jsonOptions('POST', { sessionId: session, message: content }));
             if (state.sessionId === session) {
-                state.messages.push({ role: 'assistant', content: reply?.reply || '助手没有返回文字内容。', createdAt: new Date().toISOString() });
+                state.messages.push({ role: 'assistant', id: reply?.id, toolName: reply?.toolName, content: reply?.reply || '助手没有返回文字内容。', createdAt: new Date().toISOString() });
             }
         } catch (error) {
             // 保留可编辑的问题和附件，失败消息不能计入已保存的历史。
@@ -632,6 +634,75 @@
         finally { state.mutationPending = false; button.disabled = false; }
     }
 
+    const labels = {docx:'Word', xlsx:'Excel', pptx:'PPT', pdf:'PDF', txt:'TXT', md:'Markdown'};
+    let exportTarget = null;
+    function chooseFormat(mode, message = null) {
+        if (state.exporting) return;
+        exportTarget = {mode, message, session:state.sessionId, title:currentTitle()};
+        const generate = mode === 'generate';
+        $('export-title').textContent = generate ? '生成文件' : message ? '下载这条回复' : '导出对话';
+        $('export-title').nextElementSibling.textContent = generate ? '选择格式后，在输入框里说明你的需求。'
+            : message ? '仅保存助手的这条回复。' : '保存当前会话中的全部提问和回复。';
+        $('export-status').textContent = generate ? '发送后，下载链接会出现在回复下方。'
+            : message ? '不会包含提问或其他消息。' : '不包含工具调用日志。';
+        openDialog('export-dialog');
+    }
+    function downloadUrl(session, format, message) {
+        const id = message ? '&messageId=' + encodeURIComponent(message.id) : '';
+        return '/api/chat/download?sessionId=' + encodeURIComponent(session) + '&format=' + format + id;
+    }
+    function addDownloadActions(row, message) {
+        const group = node('div','file-actions');
+        const session = state.sessionId;
+        const format = message.toolName?.match(/^(?:local-)?file:(docx|xlsx|pptx|pdf|txt|md)$/)?.[1];
+        if (format) {
+            const link = node('a','file-link');
+            link.href = downloadUrl(session,format,message);
+            link.download = '星序-' + message.id + '.' + format;
+            link.append(icon('download'),node('span','','下载 ' + labels[format] + ' 文件'));
+            link.addEventListener('click', async event => {
+                event.preventDefault();
+                if (link.getAttribute('aria-busy') === 'true') return;
+                link.setAttribute('aria-busy','true');
+                try { await downloadBinary(session,format,message); }
+                catch (error) { toast(errorMessage(error)); }
+                finally { link.removeAttribute('aria-busy'); }
+            });
+            group.append(link);
+        }
+        const button = node('button','save-reply',format ? '其他格式' : '下载回复');
+        button.addEventListener('click', () => chooseFormat('reply',message));
+        group.append(button);
+        row.append(group);
+        if (message.toolName?.startsWith('local-file:')) {
+            row.append(node('small','dialog-footnote','未开启真实模型，文件仅包含你提供的正文。'));
+        }
+    }
+    function saveBlob(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = name;
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+    async function downloadBinary(session,format,message) {
+        const token = storage.get('ai-date-api-token','',true);
+        const headers = token ? {'X-API-Token':token} : {};
+        const response = await fetch(downloadUrl(session,format,message), {headers});
+        if (!response.ok || !response.headers.get('content-disposition')?.startsWith('attachment')) {
+            const result = await response.json().catch(() => null);
+            throw new Error(result?.message || '文件生成失败，请重新登录或稍后重试。');
+        }
+        const blob = await response.blob();
+        if (!blob.size) throw new Error('文件内容为空。');
+        const title = message ? message.content.split('\n').find(line=>line.trim()) : exportTarget?.title;
+        const name = Array.from((title || '').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,' ').trim()).slice(0,32).join('');
+        saveBlob(blob, '星序-' + (name || '对话') + '.' + format);
+    }
+
     function buildExport(rows, format, title, exportedAt) {
         const header = format === 'md' ? '# ' : '';
         const lines = [header + title, '', '导出时间：' + formatDateTime(exportedAt), '应用：日常智能管家', ''];
@@ -644,12 +715,25 @@
     }
     async function exportConversation(format) {
         if (state.exporting || state.pending.has(state.sessionId)) return;
-        const session = state.sessionId;
-        const title = currentTitle();
+        const {mode,session,message,title} = exportTarget;
+        if (mode === 'generate') {
+            closeDialog('export-dialog');
+            const prompt = input.value.replace(/^请生成 (Word|Excel|PPT|PDF|TXT|Markdown) 文件：/, '');
+            const next = '请生成 ' + labels[format] + ' 文件：' + prompt;
+            if (next.length > input.maxLength) return toast('草稿较长，请先缩短内容。');
+            fillPrompt(next);
+            return;
+        }
         state.exporting = true; syncActions();
         const cards = document.querySelectorAll('[data-export]'); cards.forEach(button => { button.disabled = true; });
         $('export-status').textContent = '正在读取完整对话…';
         try {
+            if (message || !['txt','md'].includes(format)) {
+                $('export-status').textContent = '文件生成中…';
+                await downloadBinary(session,format,message);
+                closeDialog('export-dialog');
+                return;
+            }
             const result = await api('/api/chat/export?sessionId=' + encodeURIComponent(session));
             if (!Array.isArray(result)) throw new Error('无法读取可导出的消息。');
             const rows = result.filter(row => ['user', 'assistant'].includes(row.role));
@@ -657,13 +741,9 @@
             const time = new Date();
             const content = buildExport(rows, format, title, time.toISOString());
             const blob = new Blob(['\uFEFF', content], { type: format === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const anchor = document.createElement('a');
             const date = [time.getFullYear(), String(time.getMonth()+1).padStart(2,'0'), String(time.getDate()).padStart(2,'0')].join('-');
             const name = Array.from(title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')).slice(0, 40).join('').replace(/[. ]+$/g, '') || '对话';
-            anchor.href = url; anchor.download = name + '-' + date + '.' + format;
-            document.body.append(anchor); anchor.click(); anchor.remove();
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            saveBlob(blob,name + '-' + date + '.' + format);
             closeDialog('export-dialog'); toast('已导出 ' + rows.length + ' 条消息。');
         } catch (error) { $('export-status').textContent = errorMessage(error); }
         finally { state.exporting = false; cards.forEach(button => { button.disabled = false; }); syncActions(); }
@@ -789,7 +869,8 @@
     $('list-refresh').addEventListener('click', loadList);
     $('list').addEventListener('click', handleListAction);
     $('edit-form').addEventListener('submit', saveEditor);
-    $('export-open').addEventListener('click', () => { $('export-status').textContent = '只导出当前会话，不包含工具调用日志。'; openDialog('export-dialog'); });
+    $('export-open').addEventListener('click', () => chooseFormat('conversation'));
+    $('generate').addEventListener('click', () => chooseFormat('generate'));
     $('help-open').addEventListener('click', () => openDialog('help-dialog'));
     $('settings-open').addEventListener('click', () => {
         $('api-token-input').value = storage.get('ai-date-api-token', '', true);
