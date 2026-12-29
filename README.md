@@ -52,17 +52,17 @@
 - Maven；项目没有额外的前端构建步骤，不需要为运行页面安装 Node.js。
 - 默认 H2 文件数据库，无需另装数据库服务。
 
-### 使用 OpenAI API（可选）
+### 在手机浏览器访问
 
-ChatGPT Plus 与 API 单独计费。先在 [API 计费页](https://platform.openai.com/settings/organization/billing/overview) 开通计费，再在 [API Keys](https://platform.openai.com/api-keys) 创建项目密钥。不要把密钥写入仓库、聊天框或页面的 APP_API_TOKEN 设置。
-
-Windows 在项目目录执行以下命令，按提示粘贴密钥并回车。脚本仅在进程环境中临时使用密钥，退出时恢复。
+将手机与电脑连接到同一可信局域网。在电脑上运行 `ipconfig`，找到当前无线网卡的 IPv4 地址。在项目目录打开 PowerShell，为本次运行生成独立访问口令并启动服务。
 
 ```powershell
-.\start-openai.ps1
+$env:APP_API_TOKEN = [guid]::NewGuid().ToString('N')
+Write-Output $env:APP_API_TOKEN
+mvn spring-boot:run
 ```
 
-其他环境可在服务器进程中安全设置 `OPENAI_API_KEY`，执行 `mvn spring-boot:run "-Dspring-boot.run.profiles=openai"`。请勿同时设置其他供应商的 LLM_BASE_URL 或 LLM_API_KEY。默认使用 `gpt-5.4-mini`，可用 OPENAI_MODEL 选择账号有权调用且支持 Chat Completions 与函数调用的模型。访问 http://127.0.0.1:8080 进行测试。此配置仅监听本机。消息、历史、附件提取文字以及工具查询结果可能发往服务商。
+用手机浏览器打开 `http://电脑的局域网IPv4地址:8080`，在侧栏设置里填入刚显示的访问口令。电脑端也需填写同一口令。口令与模型密钥分开。设备间需要允许互访，电脑须保持服务运行。此方式使用 HTTP，仅适合可信网络；不建议直接暴露到公网。项目是单用户模式，两端共享会话、课表与待办。
 
 ### 推荐先用模拟模式确认项目可运行
 

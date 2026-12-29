@@ -54,9 +54,7 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", props.getModel());
         body.put("messages", messages);
-        if (!props.getModel().startsWith("gpt-5")) {
-            body.put("temperature", props.getTemperature());
-        }
+        body.put("temperature", props.getTemperature());
         if (tools != null && !tools.isEmpty()) {
             body.put("tools", tools);
             body.put("tool_choice", "auto");
