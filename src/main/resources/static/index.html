@@ -97,7 +97,16 @@
         <div class="planner-footer"><svg class="icon"><use href="#i-chat"/></svg><span>也可以通过聊天创建和安排待办</span></div>
     </aside>
 </div>
-<dialog id="export-dialog" class="modal-dialog" aria-labelledby="export-title"><div class="modal-header"><div><h2 id="export-title">导出对话</h2><p>保存当前对话的全部文字内容</p></div><button class="icon-button" data-close-dialog="export-dialog" aria-label="关闭导出窗口"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="format-list">
+<dialog id="export-dialog" class="modal-dialog" aria-labelledby="export-title"><div class="modal-header"><div><h2 id="export-title">导出对话</h2><p>保存当前对话的全部文字内容</p></div><button class="icon-button" data-close-dialog="export-dialog" aria-label="关闭导出窗口"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="study-options" hidden>
+        <label for="study-type">文档模板</label>
+        <select id="study-type">
+            <option value="">通用文档</option>
+            <option value="参考答案与评分细则">参考答案与评分细则</option>
+            <option value="模拟试卷">模拟试卷</option>
+        </select>
+        <small>试卷与答案支持 PDF、Word、Markdown。自动撰写需要已配置的模型。</small>
+    </div>
+    <div class="format-list">
     <button class="format-card" data-export="docx"><span class="format-icon blue">W</span><span><strong>Word</strong><small>DOCX · 可编辑文档</small></span></button>
     <button class="format-card" data-export="pdf"><span class="format-icon rose">PDF</span><span><strong>PDF</strong><small>打印与阅读</small></span></button>
     <button class="format-card" data-export="xlsx"><span class="format-icon sheet">X</span><span><strong>Excel</strong><small>XLSX · 电子表格</small></span></button>

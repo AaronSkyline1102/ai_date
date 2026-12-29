@@ -81,13 +81,15 @@ public class ChatService {
         if (format != null) {
             // 文档内容只作数据使用，禁止在生成文件时触发待办增删。
             documentMode = true;
-            messages.add(1, Map.of("role", "system", "content", format.instruction()));
+            messages.add(1, Map.of("role", "system", "content", format.instruction(userMessage)));
             if (llmProperties.isMock() || llmProperties.getApiKey() == null || llmProperties.getApiKey().isBlank()) {
                 String[] parts = userMessage.split("[：:]\\s*", 2);
                 String body = userMessage.contains("\n\n--- 文件正文 ---\n")
                         ? userMessage.split("\n\n--- 文件正文 ---\n", 2)[1]
-                        : parts.length == 2 ? parts[1] : "";
+                        : parts.length == 2 ? parts[1].replaceFirst("^【(参考答案与评分细则|模拟试卷)】\\s*", "") : "";
                 if (body.isBlank()) return answer(sessionId, "未启用真实模型，可将已有内容制成文件。请试试「生成 Word：这里填写正文」，或附上文件。", trace, null);
+                if (format == FileFormat.PDF || format == FileFormat.DOCX || format == FileFormat.MD)
+                    body = StudyChecks.review(body);
                 return answer(sessionId, body, trace, format, true);
             }
         }
@@ -108,6 +110,8 @@ public class ChatService {
             if (documentMode || toolCalls == null || !toolCalls.isArray() || toolCalls.isEmpty()) {
                 String reply = readContent(assistantMessage);
                 if (reply.isBlank()) return answer(sessionId, "没有收到可用的正文，请重试。", trace, null);
+                if (format == FileFormat.PDF || format == FileFormat.DOCX || format == FileFormat.MD)
+                    reply = StudyChecks.review(reply);
                 return answer(sessionId, reply, trace, format);
             }
 

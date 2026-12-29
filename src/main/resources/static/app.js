@@ -640,6 +640,9 @@
         if (state.exporting) return;
         exportTarget = {mode, message, session:state.sessionId, title:currentTitle()};
         const generate = mode === 'generate';
+        $('study-options').hidden = !generate;
+        $('study-type').value = '';
+        $('study-type').onchange();
         $('export-title').textContent = generate ? '生成文件' : message ? '下载这条回复' : '导出对话';
         $('export-title').nextElementSibling.textContent = generate ? '选择格式后，在输入框里说明你的需求。'
             : message ? '仅保存助手的这条回复。' : '保存当前会话中的全部提问和回复。';
@@ -719,7 +722,9 @@
         if (mode === 'generate') {
             closeDialog('export-dialog');
             const prompt = input.value.replace(/^请生成 (Word|Excel|PPT|PDF|TXT|Markdown) 文件：/, '');
-            const next = '请生成 ' + labels[format] + ' 文件：' + prompt;
+            const template = $('study-type').value;
+            const next = '请生成 ' + labels[format] + ' 文件：' + (template ? '【' + template + '】' : '')
+                + prompt.replace(/^【(参考答案与评分细则|模拟试卷)】/, '');
             if (next.length > input.maxLength) return toast('草稿较长，请先缩短内容。');
             fillPrompt(next);
             return;
@@ -870,6 +875,11 @@
     $('list').addEventListener('click', handleListAction);
     $('edit-form').addEventListener('submit', saveEditor);
     $('export-open').addEventListener('click', () => chooseFormat('conversation'));
+    $('study-type').onchange = () => {
+        document.querySelectorAll('[data-export]').forEach(button => {
+            button.hidden = !!$('study-type').value && !['docx','pdf','md'].includes(button.dataset.export);
+        });
+    };
     $('generate').addEventListener('click', () => chooseFormat('generate'));
     $('help-open').addEventListener('click', () => openDialog('help-dialog'));
     $('settings-open').addEventListener('click', () => {

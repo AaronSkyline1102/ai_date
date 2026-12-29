@@ -40,6 +40,11 @@
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>org.scilab.forge</groupId>
+            <artifactId>jlatexmath</artifactId>
+            <version>1.0.7</version>
+        </dependency>
         <!-- Web：提供 @RestController、内嵌 Tomcat、Jackson JSON -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

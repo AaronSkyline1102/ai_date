@@ -168,3 +168,7 @@ body{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
 .format-card small{font-size:10px}
 }
 @media(max-width:365px){#attach .icon,#generate .icon,#remember .icon{display:none}}
+
+#study-options{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 16px;padding:16px 20px 0;font-size:13px}
+#study-type{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;padding:9px;min-width:0}
+#study-options small{grid-column:1/-1;color:var(--muted);font-size:11px}

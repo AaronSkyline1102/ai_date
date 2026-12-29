@@ -217,6 +217,19 @@ async function test(name,fn){try{await fn();reports.push({name,result:'PASS'});c
    noErrors(a);
   }finally{a.close();}
  });
+ await test('exam templates limit formats and keep existing prompt',async()=>{
+  const a=createApp();
+  try {
+   await settle();a.input('线性代数');a.click('generate');
+   const type=a.$('study-type');type.value='参考答案与评分细则';type.onchange();
+   assert.ok(a.w.document.querySelector('[data-export="xlsx"]').hidden);
+   a.w.document.querySelector('[data-export="pdf"]').click();
+   assert.equal(a.$('input').value,'请生成 PDF 文件：【参考答案与评分细则】线性代数');
+   a.click('generate');assert.equal(type.value,'');
+   assert.equal(a.w.document.querySelector('[data-export="xlsx"]').hidden,false);
+   noErrors(a);
+  } finally {a.close();}
+ });
  fs.writeFileSync(__dirname + '/results.json',JSON.stringify({environment:'jsdom 31.0.1; DOM and mocked API behavior, not real browser layout',reports},null,2));
  const failed=reports.filter(x=>x.result==='FAIL');console.log(`\n${reports.length-failed.length}/${reports.length} scenarios passed`);if(failed.length)process.exitCode=1;
 })();

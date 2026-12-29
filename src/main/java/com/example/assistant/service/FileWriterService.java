@@ -1,19 +1,13 @@
 package com.example.assistant.service;
 
-import org.apache.pdfbox.pdmodel.*;
-import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.poi.xslf.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.apache.poi.xwpf.usermodel.XWPFDocument;
 
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.geom.Rectangle2D;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class FileWriterService {
     private FileWriterService() {}
@@ -26,34 +20,16 @@ public final class FileWriterService {
         String[] lines = text.replaceAll("[\\p{Cc}&&[^\\r\\n\\t]]", "").split("\\R");
         switch (type) {
             case TXT, MD -> out.write(("\uFEFF" + text).getBytes(StandardCharsets.UTF_8));
-            case DOCX -> word(lines, out);
+            case DOCX -> StudyWord.write(new StudyDocument(text), out);
             case XLSX -> sheet(lines, out);
             case PPTX -> slides(lines, out);
-            case PDF -> pdf(lines, out);
+            case PDF -> StudyPdf.write(new StudyDocument(text), out);
         }
         return out.toByteArray();
     }
 
     private static String clean(String line) {
         return line.replaceFirst("^#{1,6}\\s+", "").replace("**", "");
-    }
-
-    private static void word(String[] lines, OutputStream out) throws IOException {
-        try (var doc = new XWPFDocument()) {
-            for (String line : lines) {
-                boolean heading = line.startsWith("#");
-                var p = doc.createParagraph();
-                p.setSpacingAfter(100);
-                p.setSpacingBetween(1.3);
-                var run = p.createRun();
-                run.setFontFamily("Microsoft YaHei");
-                run.setBold(heading);
-                run.setFontSize(heading ? line.startsWith("# ") ? 20 : 15 : 11);
-                run.setColor(heading ? "5041AB" : "232641");
-                run.setText(clean(line));
-            }
-            doc.write(out);
-        }
     }
 
     private static void sheet(String[] lines, OutputStream out) throws IOException {
@@ -133,46 +109,4 @@ public final class FileWriterService {
         }
     }
 
-    private static void pdf(String[] lines, OutputStream out) throws IOException {
-        File file = new File(System.getenv().getOrDefault("APP_PDF_FONT", "C:/Windows/Fonts/simhei.ttf"));
-        if (!file.isFile()) throw new IllegalArgumentException("请设置 APP_PDF_FONT 指向中文 TTF 字体后再导出 PDF。");
-        try (var doc = new PDDocument()) {
-            var font = PDType0Font.load(doc, file);
-            List<String> wrapped = new ArrayList<>();
-            for (String line : lines) {
-                var buffer = new StringBuilder();
-                float width = 0;
-                for (int cp : clean(line).replace("\t","    ").codePoints().toArray()) {
-                    String glyph = Character.toString(cp);
-                    float advance;
-                    try { advance = font.getStringWidth(glyph); }
-                    catch (IllegalArgumentException ignored) { glyph = "□"; advance = font.getStringWidth(glyph); }
-                    if (width + advance > 41000) {
-                        wrapped.add(buffer.toString());
-                        buffer.setLength(0);
-                        width = 0;
-                    }
-                    buffer.append(glyph);
-                    width += advance;
-                }
-                wrapped.add(buffer.toString());
-            }
-            for (int start = 0; start < wrapped.size(); start += 37) {
-                var page = new PDPage(PDRectangle.A4);
-                doc.addPage(page);
-                try (var stream = new PDPageContentStream(doc,page)) {
-                    stream.beginText();
-                    stream.setFont(font,12);
-                    stream.newLineAtOffset(48,786);
-                    stream.setLeading(20);
-                    for (int i=start; i<Math.min(start+37,wrapped.size()); i++) {
-                        stream.showText(wrapped.get(i));
-                        stream.newLine();
-                    }
-                    stream.endText();
-                }
-            }
-            doc.save(out);
-        }
-    }
 }
