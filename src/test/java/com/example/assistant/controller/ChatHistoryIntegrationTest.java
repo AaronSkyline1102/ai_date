@@ -75,6 +75,73 @@ class ChatHistoryIntegrationTest {
         org.junit.jupiter.api.Assertions.assertEquals(1, memory.history("default").size());
     }
 
+    @Test
+    void officeAndPdfUploadsExtractActualText() throws Exception {
+        var out = new java.io.ByteArrayOutputStream();
+        try (var doc = new org.apache.poi.xwpf.usermodel.XWPFDocument()) {
+            doc.createParagraph().createRun().setText("课程计划");
+            doc.write(out);
+        }
+        verifyDocument("计划.docx", out.toByteArray(), "课程计划");
+        out.reset();
+        try (var workbook = new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
+            workbook.createSheet().createRow(0).createCell(0).setCellValue("英语课");
+            workbook.write(out);
+        }
+        verifyDocument("课程.xlsx", out.toByteArray(), "英语课");
+        out.reset();
+        try (var slides = new org.apache.poi.xslf.usermodel.XMLSlideShow()) {
+            slides.createSlide().createTextBox().setText("汇报");
+            slides.write(out);
+        }
+        verifyDocument("展示.pptx", out.toByteArray(), "汇报");
+        out.reset();
+        try (var workbook = new org.apache.poi.hssf.usermodel.HSSFWorkbook()) {
+            workbook.createSheet().createRow(0).createCell(0).setCellValue("history");
+            workbook.write(out);
+        }
+        verifyDocument("course.xls", out.toByteArray(), "history");
+        out.reset();
+        try (var slides = new org.apache.poi.hslf.usermodel.HSLFSlideShow()) {
+            var box = new org.apache.poi.hslf.usermodel.HSLFTextBox();
+            box.setText("slides");
+            slides.createSlide().addShape(box);
+            slides.write(out);
+        }
+        verifyDocument("slides.ppt", out.toByteArray(), "slides");
+        out.reset();
+        try (var pdf = new org.apache.pdfbox.pdmodel.PDDocument()) {
+            var page = new org.apache.pdfbox.pdmodel.PDPage();
+            pdf.addPage(page);
+            try (var stream = new org.apache.pdfbox.pdmodel.PDPageContentStream(pdf, page)) {
+                stream.beginText();
+                stream.setFont(new org.apache.pdfbox.pdmodel.font.PDType1Font(
+                        org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName.HELVETICA), 12);
+                stream.newLineAtOffset(40, 700);
+                stream.showText("study plan");
+                stream.endText();
+            }
+            pdf.save(out);
+        }
+        verifyDocument("plan.pdf", out.toByteArray(), "study plan");
+        org.junit.jupiter.api.Assertions.assertEquals(0, mapper.selectCount(null));
+    }
+
+    private void verifyDocument(String name, byte[] data, String expected) throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/chat/document")
+                .file(new org.springframework.mock.web.MockMultipartFile("file", name, "application/octet-stream", data)))
+                .andExpect(jsonPath("$.data.text", org.hamcrest.Matchers.containsString(expected)));
+    }
+
+    @Test
+    void rejectsArchivesAndBrokenDocuments() throws Exception {
+        for (String name : java.util.List.of("test.zip", "test.pdf", "test.docx")) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/chat/document")
+                    .file(new org.springframework.mock.web.MockMultipartFile("file", name, null, new byte[]{1,2,3})))
+                    .andExpect(jsonPath("$.code", is(500)));
+        }
+    }
+
     @BeforeEach
     void clearMessages() {
         mapper.delete(null);

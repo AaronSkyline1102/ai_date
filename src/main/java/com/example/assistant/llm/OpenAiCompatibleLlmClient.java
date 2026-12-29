@@ -48,13 +48,15 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
     @Override
     public JsonNode chat(List<Map<String, Object>> messages, List<Map<String, Object>> tools) {
         if (props.getApiKey() == null || props.getApiKey().isBlank()) {
-            throw new BizException("没有配置 llm.api-key，请设置环境变量 LLM_API_KEY，或把 llm.mock 改回 true");
+            throw new BizException("未配置模型密钥，请检查当前配置的 API Key 环境变量");
         }
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", props.getModel());
         body.put("messages", messages);
-        body.put("temperature", props.getTemperature());
+        if (!props.getModel().startsWith("gpt-5")) {
+            body.put("temperature", props.getTemperature());
+        }
         if (tools != null && !tools.isEmpty()) {
             body.put("tools", tools);
             body.put("tool_choice", "auto");

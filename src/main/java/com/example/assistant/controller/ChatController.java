@@ -31,7 +31,8 @@ public class ChatController {
         String sessionId = (request.getSessionId() == null || request.getSessionId().isBlank())
                 ? "default" : request.getSessionId().trim();
         if (sessionId.length() > 64) throw new IllegalArgumentException("sessionId 长度不能超过 64");
-        if (request.getMessage().length() > 8000) throw new IllegalArgumentException("消息长度不能超过 8000 字符");
+        int limit = request.getMessage().startsWith("【附件：") ? 15000 : 8000;
+        if (request.getMessage().length() > limit) throw new IllegalArgumentException("消息超过 " + limit + " 字符");
         return Result.ok(chatService.chat(sessionId, request.getMessage().trim()));
     }
 

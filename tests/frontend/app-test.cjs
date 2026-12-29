@@ -73,7 +73,7 @@ async function test(name,fn){try{await fn();reports.push({name,result:'PASS'});c
   try{await settle();a.click('export-open');a.w.document.querySelector('[data-export="txt"]').click();await settle();assert.equal(a.downloads.length,0);assert.match(a.$('export-status').textContent,/没有已保存/);assert.equal(a.w.document.querySelector('[data-export="txt"]').disabled,false);noErrors(a);}finally{a.close();}
  });
  await test('theme and collapsed panels persist across reload; cross-tab theme event applies',async()=>{
-  const a=createApp();
+  const a=createApp({storage:{'ai-date-theme':'dark'}});
   try{
    await settle();assert.equal(a.w.document.documentElement.dataset.theme,'dark');a.click('theme-toggle');assert.equal(a.w.document.documentElement.dataset.theme,'light');assert.equal(a.w.localStorage.getItem('ai-date-theme'),'light');assert.equal(a.w.document.querySelector('[data-theme-choice="light"]').getAttribute('aria-pressed'),'true');
    a.click('sidebar-toggle');a.click('rail-toggle');a.click('workbench-toggle');await settle();
@@ -164,6 +164,36 @@ async function test(name,fn){try{await fn();reports.push({name,result:'PASS'});c
    assert.match(a.$('messages').textContent,/待回复/); assert.equal(a.$('send').disabled,true);
    gate.resolve(); await settle(); noErrors(a);
   } finally {gate.resolve();a.close();}
+ });
+ await test('PDF parsing blocks premature sends and includes extracted text',async()=>{
+  const gate=deferred();
+  const a=createApp({route:async(url,opts,result)=>{
+   if(url.pathname==='/api/chat/document'){
+    assert.equal(opts.body.get('file').name,'plan.pdf');
+    await gate.promise;
+    return result({text:'PDF 课程',truncated:false});
+   }
+  }});
+  try {
+   await settle(); a.input('总结一下');
+   Object.defineProperty(a.$('file'),'files',{value:[new a.w.File(['sample'], 'plan.pdf')]});
+   const read=a.$('file').onchange({target:a.$('file')});
+   a.submit(); assert.equal(a.$('send').disabled,true);
+   assert.ok(!a.requests.some(r=>r.url.pathname==='/api/chat'));
+   gate.resolve(); await read; a.submit(); await settle();
+   assert.match(a.requests.find(r=>r.url.pathname==='/api/chat').config.body,/PDF 课程/);
+   noErrors(a);
+  } finally {gate.resolve();a.close();}
+ });
+ await test('zip files never reach the document service',async()=>{
+  const a=createApp();
+  try{
+   await settle();
+   Object.defineProperty(a.$('file'),'files',{value:[new a.w.File(['sample'], 'plan.zip')]});
+   await a.$('file').onchange({target:a.$('file')});
+   assert.ok(!a.requests.some(r=>r.url.pathname==='/api/chat/document'));
+   assert.equal(a.$('attachment').hidden,true); noErrors(a);
+  }finally{a.close();}
  });
  fs.writeFileSync(__dirname + '/results.json',JSON.stringify({environment:'jsdom 31.0.1; DOM and mocked API behavior, not real browser layout',reports},null,2));
  const failed=reports.filter(x=>x.result==='FAIL');console.log(`\n${reports.length-failed.length}/${reports.length} scenarios passed`);if(failed.length)process.exitCode=1;

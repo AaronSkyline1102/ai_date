@@ -1,4 +1,4 @@
-# 日常智能管家 · 多会话与文件问答
+# 星序 · 智能日程助手
 
 基于 Spring Boot 和 H2 的个人日程助手。可按课程、复习计划等主题分开聊天，查询课表和管理待办。
 
@@ -6,15 +6,15 @@
 
 1. 新建一个对话，点击「记住偏好」，补充“工作日只在晚上复习”并发送。当前会话会将最后一条偏好和最近 10 条消息作为上下文。再次设置可替换，发送 `记住：清除` 可取消长期偏好，历史正文仍保留。
 2. 输入“今天有”，按 Tab 或点击建议补全。候选来自本会话最近 30 条消息中的简短提问和常用模板，按 Esc 关闭。输入过程不请求模型。
-3. 点击「添加文件」，选择 UTF-8 的 TXT、MD、CSV 或 JSON。一次一份，最大 24 KB、6000 字符，连同问题和标记最多 8000 字符。点击文件名可移除。未发送的附件仅在当前页面内存中保留。
-4. 发送时，浏览器把文件正文和问题合并后提交给聊天接口。正文会保存、导出，真实模式下会发给模型，请勿上传敏感内容。附件位于上下文时暂停日程工具，可新建对话继续操作。模拟模式只确认收到文件。
+3. 点击「添加文件」。一次选一份，最大 5 MB。支持 PDF（文字层，最多 100 页）、Word（DOC/DOCX）、Excel（XLS/XLSX）、PowerPoint（PPT/PPTX）、UTF-8 文本、表格数据和代码（TXT、MD、CSV、JSON、Python、Java 等）。不支持文件夹、压缩包、扫描图片识别和加密文档。超过 12,000 字符时需确认截取前段，含问题总长不超过 15,000 字符。点击文件名可移除。
+4. 选择 PDF 或 Office 文件后，原件立即传到当前 Spring Boot 服务解析，不加入聊天记录。文本和代码在浏览器内读取。发送时，浏览器把文件正文和问题合并后提交给聊天接口。正文会保存、导出，真实模式下会发给模型，请勿上传敏感内容。附件位于上下文时暂停日程工具，可新建对话继续操作。模拟模式只确认收到文件。
 5. 点击侧栏对话旁的垃圾桶并确认，可删除该会话的消息、附件正文和偏好。课表和待办独立保留。
 
 ## 1. 这一版包含什么
 
 | 功能 | 使用方法 |
 |---|---|
-| ChatGPT 风格聊天界面 | 默认黑色外观，空会话显示居中欢迎语；发送后切换为消息列表和底部输入区 |
+| 星序聊天界面 | 首次使用浅色外观，空会话显示日期和三个日程入口；发送后切换为消息列表和底部输入区 |
 | 可收起的聊天记录侧栏 | 左上角折叠按钮；支持新建、切换、按今天/昨天/更早分组，以及标题搜索 |
 | 课表与待办工作台 | 点击右上角“课表与待办”，或左侧“我的待办 / 每周课表”；窄屏以抽屉显示 |
 | 保留业务操作 | 可编辑/删除课程，编辑/完成/删除待办；编辑窗口也跟随主题 |
@@ -30,9 +30,9 @@
 
 ## 2. 先看界面
 
-![新版日程助手](docs/screenshots/v3-desktop.png)
+![新版日程助手](docs/screenshots/star-desktop.png)
 
-[手机浅色界面](docs/screenshots/v3-mobile.png)
+[手机深色界面](docs/screenshots/star-mobile.png)
 
 
 以下为上一版界面示例，不含新增文件、记忆、补全和删除功能。双击打开 [INTERFACE_PREVIEW.html](docs/INTERFACE_PREVIEW.html)，可离线查看和操作界面：
@@ -51,6 +51,18 @@
 - Java 17 或更高版本；项目编译目标为 Java 17。
 - Maven；项目没有额外的前端构建步骤，不需要为运行页面安装 Node.js。
 - 默认 H2 文件数据库，无需另装数据库服务。
+
+### 使用 OpenAI API（可选）
+
+ChatGPT Plus 与 API 单独计费。先在 [API 计费页](https://platform.openai.com/settings/organization/billing/overview) 开通计费，再在 [API Keys](https://platform.openai.com/api-keys) 创建项目密钥。不要把密钥写入仓库、聊天框或页面的 APP_API_TOKEN 设置。
+
+Windows 在项目目录执行以下命令，按提示粘贴密钥并回车。脚本仅在进程环境中临时使用密钥，退出时恢复。
+
+```powershell
+.\start-openai.ps1
+```
+
+其他环境可在服务器进程中安全设置 `OPENAI_API_KEY`，执行 `mvn spring-boot:run "-Dspring-boot.run.profiles=openai"`。请勿同时设置其他供应商的 LLM_BASE_URL 或 LLM_API_KEY。默认使用 `gpt-5.4-mini`，可用 OPENAI_MODEL 选择账号有权调用且支持 Chat Completions 与函数调用的模型。访问 http://127.0.0.1:8080 进行测试。此配置仅监听本机。消息、历史、附件提取文字以及工具查询结果可能发往服务商。
 
 ### 推荐先用模拟模式确认项目可运行
 
@@ -103,7 +115,7 @@ jdbc:h2:file:./data/assistant;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
 
 它是文件数据库，通常生成 `data/assistant.mv.db`，不是内存数据库。停止应用、备份原来的数据目录，再更新源代码；从原来的工作目录启动，就能继续使用已有记录。本次没有改变三张业务表的结构，也没有删除历史记录或重置数据库的步骤。
 
-如果更新现有工程，需一起更新 `static/` 下的四个文件，以及会话摘要/完整导出相关后端代码。只替换 `index.html` 会缺少样式和脚本。
+如果更新现有工程，需一起更新 `static/` 下的全部文件，以及会话摘要/完整导出相关后端代码。只替换 `index.html` 会缺少样式和脚本。
 
 现有的 `DataInitializer` 会在课程为空时写入示例课程和待办。这是原项目行为，本版保留。
 
@@ -146,6 +158,7 @@ Java 简写路径的起点为 `src/main/java/com/example/assistant/`。
 
 | 方法 | 路径 | 数据范围 |
 |---|---|---|
+| POST | `/api/chat/document` | multipart 字段 file，返回 text 与 truncated，不保存会话 |
 | POST | `/api/chat` | 提交 `{sessionId, message}`，返回助手回复 |
 | GET | `/api/chat/sessions` | 侧栏摘要：`sessionId/title/messageCount/updatedAt` |
 | GET | `/api/chat/history?sessionId=...` | 当前会话最近 200 条用户与助手消息 |
@@ -164,6 +177,6 @@ Java 简写路径的起点为 `src/main/java/com/example/assistant/`。
 mvn test
 ```
 
-本版使用 JDK 17 与 H2 内存库通过 10 项 Maven 测试，另通过 16 项 DOM 场景和 3 项渲染检查。前端复测可在 `tests/frontend` 中执行 `npm ci` 和 `npm test`。上一版的构建和浏览器验证记录见 [VALIDATION.md](docs/VALIDATION.md)。默认模型配置、MySQL 实机兼容性及系统通知投递应在你的实际部署环境中再确认。
+本版使用 JDK 17 与 H2 内存库通过 13 项 Maven 测试，另通过 18 项 DOM 场景和 3 项渲染检查。前端复测可在 `tests/frontend` 中执行 `npm ci` 和 `npm test`。上一版的构建和浏览器验证记录见 [VALIDATION.md](docs/VALIDATION.md)。默认模型配置、MySQL 实机兼容性及系统通知投递应在你的实际部署环境中再确认。
 
 更详细的数据结构、三张表的全部字段，以及后续可选优化见 [DATA_DESIGN.md](docs/DATA_DESIGN.md)。原压缩包自带的 `OPTIMIZATION_NOTES.md` 也保留，用于查看先前版本的修改说明。

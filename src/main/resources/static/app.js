@@ -32,7 +32,7 @@
         historyEpoch: 0,
         sessionsEpoch: 0,
         listEpoch: 0,
-        theme: storage.get('ai-date-theme') === 'light' ? 'light' : 'dark',
+        theme: storage.get('ai-date-theme') === 'dark' ? 'dark' : 'light',
         sidebarCollapsed: storage.get('ai-date-sidebar-collapsed') === '1',
         railCollapsed: storage.get('ai-date-rail-collapsed') === '1',
         plannerOpen: storage.get('ai-date-planner-open') === '1',
@@ -210,6 +210,7 @@
         input.style.height = Math.min(180, Math.max(35, input.scrollHeight)) + 'px';
     }
     const files = new Map();
+    const reading = new Set();
     const deleting = new Set();
     const prompts = [...document.querySelectorAll('[data-prompt]')].map(el => el.dataset.prompt);
     prompts.push('今天有哪些待办？', '明天有什么课？', '明天有哪些空闲时间？', '记住：清除');
@@ -228,12 +229,14 @@
         suggest();
         const file = files.get(state.sessionId);
         $('attachment').hidden = !file;
-        $('attachment').textContent = file ? '×  ' + file.name + ' · ' + file.text.length + ' 字符' : '';
+        $('attachment').textContent = file ? '×  ' + file.name + ' · ' + (file.truncated ? '仅发送前 ' : '') + file.text.length + ' 字符' : '';
         $('attachment').title = '点击移除附件';
         const busy = state.pending.has(state.sessionId);
-        $('attach').disabled = busy;
+        const parsing = reading.has(state.sessionId);
+        $('attach').disabled = busy || parsing;
+        $('attach-label').textContent = parsing ? '正在解析…' : '添加文件';
         $('remember').disabled = busy || !!file;
-        $('send').disabled = busy || deleting.has(state.sessionId) || state.historyLoading || state.historyError || (!input.value.trim() && !file);
+        $('send').disabled = busy || parsing || deleting.has(state.sessionId) || state.historyLoading || state.historyError || (!input.value.trim() && !file);
         $('send').title = busy ? '正在等待回复' : state.historyLoading ? '正在加载对话' : '发送消息';
         $('export-open').disabled = busy || state.historyLoading || state.exporting || !state.messages.some(row => !row.uiOnly && ['user', 'assistant'].includes(row.role));
         const readOnly = state.messages.slice(-10).some(m => m.role === 'user' && m.content?.startsWith('【附件：'));
@@ -421,11 +424,11 @@
         const file = files.get(state.sessionId);
         const question = input.value.trim();
         const content = file ? '【附件：' + file.name + '】\n' + (question || '请总结这份文件的重点。') + '\n\n--- 文件正文 ---\n' + file.text : question;
-        if (deleting.has(state.sessionId)) return;
+        if (deleting.has(state.sessionId) || reading.has(state.sessionId)) return;
         if (!content || state.pending.has(state.sessionId) || state.historyLoading || state.historyError) return;
         if (file && question.startsWith('记住：')) return toast('请移除附件后单独设置偏好。');
         if (content === '记住：') return toast('请在记住：后写下你的偏好。');
-        if (content.length > 8000) { toast('消息不能超过 8000 个字符。'); return; }
+        if (content.length > (file ? 15000 : 8000)) { toast(file ? '含附件总长度不能超过 15000 字符。' : '消息不能超过 8000 个字符。'); return; }
         const session = state.sessionId;
         const pending = { createdAt: new Date().toISOString() };
         files.delete(session);
@@ -718,17 +721,36 @@
         const file = event.target.files[0];
         event.target.value = '';
         if (!file) return;
-        if (!/\.(txt|md|csv|json)$/i.test(file.name) || file.size > 24576)
-            return toast('请选择 24 KB 以内的 TXT、MD、CSV 或 JSON 文件。');
         const session = state.sessionId;
+        const extension = file.name.split('.').pop().toLowerCase();
+        if (!file.name.includes('.') || !$('file').accept.split(',').includes('.' + extension))
+            return toast('请选择 PDF、Office 文档、文本或代码文件，不支持压缩包。');
+        if (!file.size || file.size > 5 * 1024 * 1024) return toast('请选择 5 MB 以内的非空文件。');
+        const documentFile = ['pdf','doc','docx','xls','xlsx','ppt','pptx'].includes(extension);
+        reading.add(session);
+        syncActions();
         try {
-            const text = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer());
+            let text, truncated;
+            if (documentFile) {
+                const body = new FormData();
+                body.append('file', file);
+                ({text, truncated} = await api('/api/chat/document', {method:'POST', body}));
+            } else {
+                const raw = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer());
+                if (!raw.trim() || raw.includes('\0')) return toast('请选择非空的 UTF-8 文本。');
+                text = raw.slice(0,12000).replace(/[\uD800-\uDBFF]$/, '');
+                truncated = raw.length > text.length;
+            }
             if (session !== state.sessionId || deleting.has(session) || state.pending.has(session)) return;
-            if (!text.trim() || text.includes('\0') || text.length > 6000)
-                return toast('文件需为非空文本，最多 6000 个字符。');
-            files.set(session, {name:file.name, text});
-            syncActions(); input.focus();
-        } catch (_) { toast('无法读取，请检查文件是否为 UTF-8 文本。'); }
+            if (truncated && !window.confirm('文件较长，只能附上前 ' + text.length + ' 个字符。继续吗？')) return;
+            files.set(session, {name:file.name.replace(/[\r\n]/g,' '), text, truncated});
+            input.focus();
+        } catch (error) {
+            toast(documentFile ? errorMessage(error) : '无法读取，请检查文件是否为 UTF-8 文本。');
+        } finally {
+            reading.delete(session);
+            syncActions();
+        }
     };
     $('completion').onclick = () => fillPrompt($('completion').dataset.value);
     $('composer-form').addEventListener('submit', send);
